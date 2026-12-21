@@ -24,6 +24,33 @@ public class ApiClient {
                 .build();
     }
 
+    public HttpRequest createPostRequest(String endpoint, String json) {
+
+        return HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .headers("Accept", "application/json", "Content-Type", "application/json")
+                .build();
+    }
+
+    public HttpRequest createPutRequest(String endpoint, String json) {
+
+        return HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .PUT(HttpRequest.BodyPublishers.ofString(json))
+                .headers("Accept", "application/json", "Content-Type", "application/json")
+                .build();
+    }
+
+    public HttpRequest createPatchRequest(String endpoint, String json) {
+
+        return HttpRequest.newBuilder()
+                .uri(URI.create(json))
+                .method("PATCH", HttpRequest.BodyPublishers.ofString(json))
+                .headers("Accept", "application/json", "Content-Type", "application/json")
+                .build();
+    }
+
     public HttpResponse<String> sendRequest(HttpRequest httpRequest) throws IOException, InterruptedException {
 
         return httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
