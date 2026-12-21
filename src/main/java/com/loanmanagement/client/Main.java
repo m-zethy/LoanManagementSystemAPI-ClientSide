@@ -16,17 +16,23 @@ public class Main {
 
     public static void main(String[] args) throws IOException, InterruptedException {
 
+        /*
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
 
         BorrowerRequest borrower = new BorrowerRequest();
-
+        borrower.setBorrowerName("Marqui Buag");
+        borrower.setBorrowerBirthday(LocalDate.parse("2007-04-03"));
+        borrower.setBorrowerGender('F');
+        borrower.setBorrowerAddress("Luzon");
+        borrower.setBorrowerPhoneNo("09546372819");
+        borrower.setBorrowerEmailAddress("marqui@exampl.com");
 
         String json = objectMapper.writeValueAsString(borrower);
 
         ApiClient apiClient = new ApiClient();
 
-        HttpRequest httpRequest = apiClient.createPostRequest("http://localhost:8080/api/borrowers", json);
+        HttpRequest httpRequest = apiClient.createPutRequest("http://localhost:8080/api/borrowers/1100001", json);
         HttpResponse<String> httpResponse = apiClient.sendRequest(httpRequest);
 
         BorrowerResponse insertedBorrower = objectMapper.readValue(httpResponse.body(), BorrowerResponse.class);
@@ -34,15 +40,23 @@ public class Main {
         System.out.println("Status: " + httpResponse.statusCode());
         System.out.println("Object Details:");
         System.out.println("ID: " + insertedBorrower.getBorrowerId());
-        System.out.println("Name: " + insertedBorrower.getBorrowerId());
-        System.out.println("Birthday: " + insertedBorrower.getBorrowerId());
-        System.out.println("Gender: " + insertedBorrower.getBorrowerId());
-        System.out.println("Address: " + insertedBorrower.getBorrowerId());
-        System.out.println("Phone No: " + insertedBorrower.getBorrowerId());
-        System.out.println("Email: " + insertedBorrower.getBorrowerId());
-        System.out.println("Status: " + insertedBorrower.getBorrowerId());
-        System.out.println("Date Created: " + insertedBorrower.getBorrowerId());
-        System.out.println("latest Update: " + insertedBorrower.getBorrowerId());
+        System.out.println("Name: " + insertedBorrower.getBorrowerName());
+        System.out.println("Birthday: " + insertedBorrower.getBorrowerBirthday());
+        System.out.println("Gender: " + insertedBorrower.getBorrowerGender());
+        System.out.println("Address: " + insertedBorrower.getBorrowerAddress());
+        System.out.println("Phone No: " + insertedBorrower.getBorrowerPhoneNo());
+        System.out.println("Email: " + insertedBorrower.getBorrowerEmailAddress());
+        System.out.println("Status: " + insertedBorrower.getBorrowerStatus());
+        System.out.println("Date Created: " + insertedBorrower.getBorrowerDateOfCreation());
+        System.out.println("latest Update: " + insertedBorrower.getBorrowerLatestUpdate());
+        */
+
+        ApiClient apiClient = new ApiClient();
+
+        HttpRequest httpRequest = apiClient.createDeleteRequest("http://localhost:8080/api/borrowers/1100006");
+        HttpResponse<String> response = apiClient.sendRequest(httpRequest);
+
+        System.out.println("Status: " + response.statusCode());
 
     }
 
