@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.io.IOException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.concurrent.CompletableFuture;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.loanmanagement.client.dto.BorrowerResponse;
@@ -53,11 +54,20 @@ public class Main {
 
         ApiClient apiClient = new ApiClient();
 
-        HttpRequest httpRequest = apiClient.createDeleteRequest("http://localhost:8080/api/borrowers/1100006");
-        HttpResponse<String> response = apiClient.sendRequest(httpRequest);
+        HttpRequest httpRequest = apiClient.createGetRequest("/api/borrowers/1100001");
 
-        System.out.println("Status: " + response.statusCode());
+        CompletableFuture<Void> future =
+                apiClient.sendAsyncRequest(httpRequest).thenAccept(response -> {
+            System.out.println("Status: " + response.statusCode());
+            System.out.println("Body: " + response.body());
 
+        }).exceptionally(exception -> {
+            System.out.println("Request failed!");
+            exception.printStackTrace();
+            return null;
+        });
+
+        future.join();
     }
 
 }
