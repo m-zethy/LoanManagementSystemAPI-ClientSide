@@ -14,13 +14,11 @@ import com.loanmanagement.client.dto.BorrowerResponse;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 
 
 // MAIN CLASS ================================================================ //
@@ -134,13 +132,13 @@ public class BorrowerApi{
         });
     }
 
-    public CompletableFuture<Void> deleteBorrower(int borrowerID_temp) throws SQLException {
+    public CompletableFuture<HttpResponse<String>> deleteBorrower(int borrowerID_temp) {
 
         HttpRequest httpRequest = apiClient.createDeleteRequest("/api/borrowers/" + borrowerID_temp);
 
-        return apiClient.sendAsyncRequest(httpRequest).thenAccept(response -> {
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
 
-            System.out.println("Status: " + response.statusCode());
+            return response;
         });
     }
 
