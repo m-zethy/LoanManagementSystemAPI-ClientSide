@@ -2,10 +2,13 @@ package com.loanmanagement.client.dto;
 
 
 // IMPORT JAVA LIBRARY ===== //
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.time.LocalDate;
 
 
 // MAIN CLASS ===== //
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class BorrowerRequest {
 
     // VARIABLES ===== //)

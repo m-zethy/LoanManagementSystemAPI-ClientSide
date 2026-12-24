@@ -1,100 +1,105 @@
-package com.loanmanagement.client.service;
+package com.loanmanagement.client.http;
 
 
 // IMPORT PACKAGES =========================================================== //
-import DomainClasses.BorrowerDetails;
-import DataStorageClasses.BorrowerDataManagement;
-import GUI.MainFrame_New;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.loanmanagement.client.dto.BorrowerRequest;
+import com.loanmanagement.client.dto.BorrowerResponse;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 
 // MAIN CLASS ================================================================ //
-public class BorrowerManagement {
+public class BorrowerApi{
 
     // MAIN VARIABLES ======================================================== //
-    private static BorrowerDataManagement borrowerDataManagement;
+    private final ApiClient apiClient;
 
 
     // CONSTRUCTOR =========================================================== //
-    public BorrowerManagement() {
+    public BorrowerApi(ApiClient apiClient) {
 
-        borrowerDataManagement = new BorrowerDataManagement();
+        this.apiClient = apiClient;
     }
 
 
     // GETTERS METHOD ======================================================== //
-    public HashMap<Integer, BorrowerDetails> getAllBorrowers() throws SQLException {
+    public CompletableFuture<HashMap<Integer, BorrowerResponse>> getAllBorrowers() {
 
-        return borrowerDataManagement.getBorrowersDatabase();
+        HttpRequest httpRequest = apiClient.createGetRequest("/api/borrowers");
+
+        return apiClient.sendAsyncRequest(httpRequest)
+                .thenApply(response -> {
+
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    objectMapper.registerModule(new JavaTimeModule());
+                    List<BorrowerResponse> borrowersRetrieved;
+
+                    try {
+                        borrowersRetrieved = objectMapper.readValue(
+                                response.body(),
+                                new TypeReference<List<BorrowerResponse>>() {}
+                        );
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                    HashMap<Integer, BorrowerResponse> borrowerContainer = new HashMap<>();
+
+                    for (BorrowerResponse borrower : borrowersRetrieved) {
+                        borrowerContainer.put(borrower.getBorrowerId(), borrower);
+                    }
+
+                    return borrowerContainer;
+                });
     }
 
-    public List<Integer> getAllBorrowerID() throws SQLException {
+    public CompletableFuture<BorrowerResponse> getBorrower(int borrowerId) {
 
-        List<Integer> listContainer = new ArrayList<>();
-        HashMap<Integer, BorrowerDetails> borrowerContainer = borrowerDataManagement.getBorrowersDatabase();
+        HttpRequest httpRequest = apiClient.createGetRequest("api/borrowers/" + borrowerId);
 
-        for (BorrowerDetails borrower : borrowerContainer.values()) {
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
 
-            if (borrower == null) continue;
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.registerModule(new JavaTimeModule());
 
-            int option = borrower.getBorrowerID();
-            listContainer.add(option);
-        }
+            try {
 
-        return listContainer;
-    }
+                return objectMapper.readValue(
+                        response.body(),
+                        BorrowerResponse.class
+                );
+            } catch (JsonProcessingException e) {
 
-    public BorrowerDetails getBorrower(int borrowerID_temp) throws SQLException {
-
-        return borrowerDataManagement.getBorrower(borrowerID_temp);
-    }
-
-    public String getBorrowerName(int borrowerID) throws SQLException {
-
-        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
-
-        return borrower.getBorrowerName();
-    }
-
-    public LocalDate getBorrowerAge(int borrowerID) throws SQLException {
-
-        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
-
-        return borrower.getBorrowerBirthday();
-    }
-
-    public char getBorrowerGender(int borrowerID) throws SQLException {
-
-        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
-
-        return borrower.getBorrowerGender();
-    }
-
-    public String getBorrowerStatus(int borrowerID) throws SQLException {
-
-        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
-
-        return borrower.getBorrowerStatus();
+                throw new RuntimeException(e);
+            }
+        });
     }
 
 
     // CREATE & DELETE METHOD ================================================ //
-    public int createBorrowerAccount(
+    public CompletableFuture<BorrowerResponse> insertBorrower(
             String borrowerName_temp,
             LocalDate borrowerBirthday_temp,
             char borrowerGender_temp,
             String borrowerAddress_temp,
             String borrowerPhoneNo_temp,
             String borrowerEmailAddress_temp
-    ) throws SQLException {
+    ) throws SQLException, JsonProcessingException {
 
         borrowerNameValidator(borrowerName_temp);
         borrowerBirthdayValidator(borrowerBirthday_temp);
@@ -102,22 +107,44 @@ public class BorrowerManagement {
         borrowerPhoneNoValidator(borrowerPhoneNo_temp);
         borrowerEmaiAddressValidator(borrowerEmailAddress_temp);
 
-        int borrowerID_temp = borrowerDataManagement.insertBorrower(
-                borrowerName_temp,
-                borrowerBirthday_temp,
-                borrowerGender_temp,
-                borrowerAddress_temp,
-                borrowerPhoneNo_temp,
-                borrowerEmailAddress_temp
-        );
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
 
-        MainFrame_New.getDashboardPanel().refreshDashboard();
-        return borrowerID_temp;
+        BorrowerRequest borrowerRequest = new BorrowerRequest();
+        borrowerRequest.setBorrowerName(borrowerName_temp);
+        borrowerRequest.setBorrowerBirthday(borrowerBirthday_temp);
+        borrowerRequest.setBorrowerGender(borrowerGender_temp);
+        borrowerRequest.setBorrowerAddress(borrowerAddress_temp);
+        borrowerRequest.setBorrowerPhoneNo(borrowerPhoneNo_temp);
+        borrowerRequest.setBorrowerEmailAddress(borrowerEmailAddress_temp);
+
+        String json = objectMapper.writeValueAsString(borrowerRequest);
+
+        HttpRequest httpRequest = apiClient.createPostRequest("/api/borrowers", json);
+
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
+
+            BorrowerResponse borrowerResponse;
+
+            try {
+                borrowerResponse = objectMapper.readValue(response.body(),BorrowerResponse.class);
+            } catch (JsonProcessingException e) {
+
+                throw new RuntimeException(e);
+            }
+
+            return borrowerResponse;
+        });
     }
 
-    public void deleteBorrowerDetails(int borrowerID_temp) throws SQLException {
+    public CompletableFuture<Void> deleteBorrower(int borrowerID_temp) throws SQLException {
 
-        borrowerDataManagement.deleteBorrower(borrowerID_temp);
+        HttpRequest httpRequest = apiClient.createDeleteRequest("/api/borrowers/" + borrowerID_temp);
+
+        return apiClient.sendAsyncRequest(httpRequest).thenAccept(response -> {
+
+            System.out.println("Status: " + response.statusCode());
+        });
     }
 
 

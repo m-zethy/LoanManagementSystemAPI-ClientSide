@@ -2,11 +2,14 @@ package com.loanmanagement.client.dto;
 
 
 // IMPORT JAVA LIBRARY ===== //
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 
 // MAIN CLASS ===== //
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PaymentRequest {
 
     // VARIABLES ===== /
