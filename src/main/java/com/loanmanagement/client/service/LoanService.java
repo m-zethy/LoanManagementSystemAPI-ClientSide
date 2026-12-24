@@ -13,6 +13,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 // IMPORT JAVA LIBRARY ===== //
 import javax.swing.*;
+import java.math.BigDecimal;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -49,25 +50,60 @@ public class LoanService {
 
 
     // CREATE METHOD ===== //
-    public CompletableFuture<BorrowerResponse> createBorrower(
-            String borrowerName_temp,
-            LocalDate borrowerBirthday_temp,
-            char borrowerGender_temp,
-            String borrowerAddress_temp,
-            String borrowerPhoneNo_temp,
-            String borrowerEmailAddress_temp
+    public CompletableFuture<LoanResponse> createLoan(
+            int loanBorrowerId,
+            BigDecimal loanPrincipalAmount,
+            String loanInterestType_temp,
+            BigDecimal loanInterestRate_temp,
+            BigDecimal loanTimeNumber,
+            String loanTimeType
     ) throws JsonProcessingException {
 
-        return borrowerApi.insertBorrower(
-                borrowerName_temp,
-                borrowerBirthday_temp,
-                borrowerGender_temp,
-                borrowerAddress_temp,
-                borrowerPhoneNo_temp,
-                borrowerEmailAddress_temp
+        BigDecimal loanInterestRate = loanInterestRate_temp.divide(new BigDecimal("100"));
+
+        loanAccountBorrowerIDValidator(loanBorrowerId);
+        loanAccountPrincipalAmountValidator(loanPrincipalAmount);
+        loanAccountInterestTypeValidator(loanInterestType_temp);
+        loanAccountInterestRateValidator(loanInterestRate);
+        loanAccountTimeNumberValidator(loanTimeNumber);
+        loanAccountTimeTypeValidator(loanTimeType);
+
+        BigDecimal loanNumberInYears = null;
+
+        if (loanTimeType.toLowerCase().trim().contains("week")) {
+
+            loanNumberInYears = (loanTimeNumber.multiply(
+                    new BigDecimal("365").divide(new BigDecimal("52"))
+            )).divide(new BigDecimal("365"));
+        } else if (loanTimeType.toLowerCase().trim().contains("month")) {
+
+            loanNumberInYears = (loanTimeNumber.multiply(
+                    new BigDecimal("365").divide(new BigDecimal("12"))
+            )).divide(new BigDecimal("365"));
+        } else if (loanTimeType.toLowerCase().trim().contains("year")) {
+
+            loanNumberInYears = loanTimeNumber;
+        } else throw new IllegalArgumentException("Invalid time unit.");
+
+        String loanInterestType = "";
+
+        if (loanInterestType_temp.toLowerCase().contains("simple")) {
+
+            loanInterestType = "SIMPLE";
+        } else if (loanInterestType_temp.toLowerCase().contains("compound")) {
+
+            loanInterestType = "COMPOUND";
+        } else throw new IllegalArgumentException("Interest type is not under option.");
+
+        return loanApi.insertLoan(
+                loanBorrowerId,
+                loanPrincipalAmount,
+                loanInterestType,
+                loanInterestRate,
+                loanNumberInYears
         ).thenApply(response -> {
 
-            borrowerContainer.put(response.getBorrowerId(), response);
+            loanContainer.put(response.getLoanId(), response);
 
             return response;
         });
@@ -75,12 +111,86 @@ public class LoanService {
 
 
     // DELETE METHODS ===== //
-    public CompletableFuture<HttpResponse<String>> deleteBorrower(int borrowerId) {
+    public CompletableFuture<HttpResponse<String>> deleteLoan(int loanId) {
 
-        return borrowerApi.deleteBorrower(borrowerId).thenApply(response -> {
+        return loanApi.deleteLoan(loanId).thenApply(response -> {
 
             return response;
         });
+    }
+
+    // VALIDATOR (HELPER) METHODS ============================================ //
+    private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) {
+
+        if (loanAccountBorrowerID_temp < 1100001 && loanAccountBorrowerID_temp > 1199999) {
+
+            throw new IllegalArgumentException("Invalid borrower id.");
+        }
+    }
+
+    private void loanAccountPrincipalAmountValidator(BigDecimal loanAccountPrincipalAmount_temp) {
+
+        if (loanAccountPrincipalAmount_temp.compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new IllegalArgumentException("Amount inputted must be greater than zero.");
+        }
+    }
+
+    private void loanAccountInterestTypeValidator(String loanAccountInterestType_temp) {
+
+        if (loanAccountInterestType_temp == null || loanAccountInterestType_temp.isBlank()) {
+
+            throw new IllegalArgumentException("Interest type cannot be blank.");
+        }
+
+        if (!loanAccountInterestType_temp.toLowerCase().contains("simple") && !loanAccountInterestType_temp.toLowerCase().contains("compound")) {
+
+            throw new IllegalArgumentException("Chosen interest type is invalid.");
+        }
+    }
+
+    private void loanAccountInterestRateValidator(BigDecimal loanAccountInterestRate_temp) {
+
+        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new IllegalArgumentException("Interest rate must be greater than zero.");
+        }
+    }
+
+    private void loanAccountTimeNumberValidator(BigDecimal loanAccountInterestRate_temp) {
+
+        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
+
+            throw new IllegalArgumentException("Number of time must be greater than zero.");
+        }
+    }
+
+    private void loanAccountTimeTypeValidator(String loanAccountTimeType_temp) {
+
+        if (loanAccountTimeType_temp == null || loanAccountTimeType_temp.isBlank()) {
+
+            throw new IllegalArgumentException("Interest type cannot be blank.");
+        }
+
+        if (!loanAccountTimeType_temp.toLowerCase().contains("year") &&
+                !loanAccountTimeType_temp.toLowerCase().contains("month") &&
+                !loanAccountTimeType_temp.toLowerCase().contains("week")
+        ) {
+
+            throw new IllegalArgumentException("Chosen time unit is invalid.");
+        }
+    }
+
+    private void loanAccountStatusValidator(String loanAccountStatus_temp) {
+
+        if (!java.util.Set.of(
+                "ACTIVE",
+                "INACTIVE",
+                "FULLY PAID"
+        ).contains(loanAccountStatus_temp)) {
+
+            throw new IllegalArgumentException("Invalid loan account status.");
+        }
     }
 
 }

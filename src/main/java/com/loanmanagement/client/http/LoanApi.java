@@ -12,6 +12,7 @@ import com.loanmanagement.client.dto.LoanResponse;
 
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -131,13 +132,13 @@ public class LoanApi {
         });
     }
 
-    public CompletableFuture<Void> deleteLoan(int loanId) {
+    public CompletableFuture<HttpResponse<String>> deleteLoan(int loanId) {
 
         HttpRequest httpRequest = apiClient.createDeleteRequest("/api/loans/" + loanId);
 
-        return apiClient.sendAsyncRequest(httpRequest).thenAccept(response -> {
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
 
-            System.out.println("Status: " + response.statusCode());
+            return response;
         });
     }
 
@@ -222,123 +223,5 @@ public class LoanApi {
             return loanResponse;
         });
     }
-
-
-    // VALIDATOR (HELPER) METHODS ============================================ //
-    private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) {
-
-        if (loanAccountBorrowerID_temp < 100001 && loanAccountBorrowerID_temp > 199999) {
-
-            throw new IllegalArgumentException("Invalid borrower id.");
-        }
-        /*
-        if (!borrowerManagement.getAllBorrowerID().contains(loanAccountBorrowerID_temp)) {
-
-            throw new IllegalArgumentException("Borrower ID does not exists.");
-        }
-
-         */
-    }
-
-    private void loanAccountPrincipalAmountValidator(BigDecimal loanAccountPrincipalAmount_temp) {
-
-        if (loanAccountPrincipalAmount_temp.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new IllegalArgumentException("Amount inputted must be greater than zero.");
-        }
-    }
-
-    private void loanAccountInterestTypeValidator(String loanAccountInterestType_temp) {
-
-        if (loanAccountInterestType_temp == null || loanAccountInterestType_temp.isBlank()) {
-
-            throw new IllegalArgumentException("Interest type cannot be blank.");
-        }
-
-        if (!loanAccountInterestType_temp.toLowerCase().contains("simple") && !loanAccountInterestType_temp.toLowerCase().contains("compound")) {
-
-            throw new IllegalArgumentException("Chosen interest type is invalid.");
-        }
-    }
-
-    private void loanAccountInterestRateValidator(BigDecimal loanAccountInterestRate_temp) {
-
-        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new IllegalArgumentException("Interest rate must be greater than zero.");
-        }
-    }
-
-    private void loanAccountTimeNumberValidator(BigDecimal loanAccountInterestRate_temp) {
-
-        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new IllegalArgumentException("Number of time must be greater than zero.");
-        }
-    }
-
-    private void loanAccountTimeTypeValidator(String loanAccountTimeType_temp) {
-
-        if (loanAccountTimeType_temp == null || loanAccountTimeType_temp.isBlank()) {
-
-            throw new IllegalArgumentException("Interest type cannot be blank.");
-        }
-
-        if (!loanAccountTimeType_temp.toLowerCase().contains("year") &&
-                !loanAccountTimeType_temp.toLowerCase().contains("month") &&
-                !loanAccountTimeType_temp.toLowerCase().contains("week")
-        ) {
-
-            throw new IllegalArgumentException("Chosen time unit is invalid.");
-        }
-    }
-
-    private void loanAccountStatusValidator(String loanAccountStatus_temp) {
-
-        if (!java.util.Set.of(
-                "ACTIVE",
-                "INACTIVE",
-                "FULLY PAID"
-        ).contains(loanAccountStatus_temp)) {
-
-            throw new IllegalArgumentException("Invalid loan account status.");
-        }
-    }
-
-    /*
-    BigDecimal loanAccountInterestRate_temp = loanAccountInterestRate_temp_parameter.divide(new BigDecimal("100"));
-
-        loanAccountBorrowerIDValidator(loanAccountBorrowerID_temp);
-        loanAccountPrincipalAmountValidator(loanAccountPrincipalAmount_temp);
-        loanAccountInterestTypeValidator(loanAccountInterestType_temp_parameter);
-        loanAccountInterestRateValidator(loanAccountInterestRate_temp);
-        loanAccountTimeNumberValidator(loanAccountTimeNumber_temp);
-        loanAccountTimeTypeValidator(loanAccountTimeType_temp);
-
-        BigDecimal loanAccountNumberInYears_temp = null;
-        if (loanAccountTimeType_temp.toLowerCase().trim().contains("week")) {
-
-            loanAccountNumberInYears_temp = (loanAccountTimeNumber_temp.multiply(
-                    new BigDecimal("365").divide(new BigDecimal("52"))
-            )).divide(new BigDecimal("365"));
-        } else if (loanAccountTimeType_temp.toLowerCase().trim().contains("month")) {
-
-            loanAccountNumberInYears_temp = (loanAccountTimeNumber_temp.multiply(
-                    new BigDecimal("365").divide(new BigDecimal("12"))
-            )).divide(new BigDecimal("365"));
-        } else if (loanAccountTimeType_temp.toLowerCase().trim().contains("year")) {
-
-            loanAccountNumberInYears_temp = loanAccountTimeNumber_temp;
-        } else throw new IllegalArgumentException("Invalid time unit.");
-
-        String loanAccountInterestType_temp;
-        if (loanAccountInterestType_temp_parameter.toLowerCase().contains("simple")) {
-
-            loanAccountInterestType_temp = "SIMPLE";
-        } else if (loanAccountInterestType_temp_parameter.toLowerCase().contains("compound")) {
-
-            loanAccountInterestType_temp = "COMPOUND";
-        } else throw new IllegalArgumentException("Interest type is not under option.");
-     */
 
 }
