@@ -50,17 +50,20 @@ public class BorrowerApi{
                     List<BorrowerResponse> borrowersRetrieved;
 
                     try {
+
                         borrowersRetrieved = objectMapper.readValue(
                                 response.body(),
                                 new TypeReference<List<BorrowerResponse>>() {}
                         );
                     } catch (JsonProcessingException e) {
+
                         throw new RuntimeException(e);
                     }
 
                     HashMap<Integer, BorrowerResponse> borrowerContainer = new HashMap<>();
 
                     for (BorrowerResponse borrower : borrowersRetrieved) {
+
                         borrowerContainer.put(borrower.getBorrowerId(), borrower);
                     }
 
@@ -99,13 +102,7 @@ public class BorrowerApi{
             String borrowerAddress_temp,
             String borrowerPhoneNo_temp,
             String borrowerEmailAddress_temp
-    ) throws SQLException, JsonProcessingException {
-
-        borrowerNameValidator(borrowerName_temp);
-        borrowerBirthdayValidator(borrowerBirthday_temp);
-        borrowerGenderValidator(borrowerGender_temp);
-        borrowerPhoneNoValidator(borrowerPhoneNo_temp);
-        borrowerEmaiAddressValidator(borrowerEmailAddress_temp);
+    ) throws JsonProcessingException {
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -149,12 +146,88 @@ public class BorrowerApi{
 
 
     // UPDATE METHODS ======================================================== //
-    public void updateBorrowerStatus(int borrowerID_temp, String newBorrowerStatus) throws SQLException {
+    public CompletableFuture<BorrowerResponse> updateBorrower(
+            int borrowerID_temp,
+            String newBorrowerName,
+            LocalDate newBorrowerBirthday,
+            char newBorrowerGender,
+            String newBorrowerAddress,
+            String newBorrowerPhoneNo,
+            String newBorrowerEmailAddress,
+            String newBorrowerStatus
+    ) throws JsonProcessingException {
 
-        borrowerDataManagement.updateBorrowerStatus(borrowerID_temp, newBorrowerStatus);
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
 
-        borrowerStatusValidator(newBorrowerStatus);
-        MainFrame_New.getBorrowerAccountPanel().updateBorrowerCardStatus(borrowerID_temp, newBorrowerStatus);
+        BorrowerRequest borrowerRequest = new BorrowerRequest();
+        borrowerRequest.setBorrowerName(newBorrowerName);
+        borrowerRequest.setBorrowerBirthday(newBorrowerBirthday);
+        borrowerRequest.setBorrowerGender(newBorrowerGender);
+        borrowerRequest.setBorrowerAddress(newBorrowerAddress);
+        borrowerRequest.setBorrowerPhoneNo(newBorrowerPhoneNo);
+        borrowerRequest.setBorrowerEmailAddress(newBorrowerEmailAddress);
+        borrowerRequest.setBorrowerStatus(newBorrowerStatus);
+
+        String json = objectMapper.writeValueAsString(borrowerRequest);
+
+        HttpRequest httpRequest = apiClient.createPutRequest("/api/borrowers/" + borrowerID_temp, json);
+
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
+
+            BorrowerResponse borrowerResponse;
+
+            try {
+                borrowerResponse = objectMapper.readValue(response.body(),BorrowerResponse.class);
+            } catch (JsonProcessingException e) {
+
+                throw new RuntimeException(e);
+            }
+
+            return borrowerResponse;
+        });
+    }
+
+    public CompletableFuture<BorrowerResponse> patchBorrower(
+            int borrowerID_temp,
+            String newBorrowerName,
+            LocalDate newBorrowerBirthday,
+            char newBorrowerGender,
+            String newBorrowerAddress,
+            String newBorrowerPhoneNo,
+            String newBorrowerEmailAddress,
+            String newBorrowerStatus
+    ) throws JsonProcessingException {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+
+        BorrowerRequest borrowerRequest = new BorrowerRequest();
+        borrowerRequest.setBorrowerName(newBorrowerName);
+        borrowerRequest.setBorrowerBirthday(newBorrowerBirthday);
+        borrowerRequest.setBorrowerGender(newBorrowerGender);
+        borrowerRequest.setBorrowerAddress(newBorrowerAddress);
+        borrowerRequest.setBorrowerPhoneNo(newBorrowerPhoneNo);
+        borrowerRequest.setBorrowerEmailAddress(newBorrowerEmailAddress);
+        borrowerRequest.setBorrowerStatus(newBorrowerStatus);
+
+        String json = objectMapper.writeValueAsString(borrowerRequest);
+
+        HttpRequest httpRequest = apiClient.createPutRequest("/api/borrowers/" + borrowerID_temp, json);
+
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
+
+            BorrowerResponse borrowerResponse;
+
+            try {
+                borrowerResponse = objectMapper.readValue(response.body(),BorrowerResponse.class);
+            } catch (JsonProcessingException e) {
+
+                throw new RuntimeException(e);
+            }
+
+            return borrowerResponse;
+        });
     }
 
 
@@ -229,4 +302,3 @@ public class BorrowerApi{
     }
 
 }
-s", borrowerAccountPanel);
