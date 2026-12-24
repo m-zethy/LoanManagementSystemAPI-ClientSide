@@ -2,16 +2,19 @@ package com.loanmanagement.client.service;
 
 
 // IMPORT PACKAGES ===== //
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.loanmanagement.client.http.BorrowerApi;
 import com.loanmanagement.client.dto.BorrowerResponse;
+
+
+// IMPORT JACKSON LIBRARY ===== //
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 
 // IMPORT JAVA LIBRARY ===== //
 import javax.swing.*;
 import java.net.http.HttpResponse;
-import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
@@ -55,6 +58,12 @@ public class BorrowerService {
             String borrowerEmailAddress_temp
     ) throws JsonProcessingException {
 
+        borrowerNameValidator(borrowerName_temp);
+        borrowerBirthdayValidator(borrowerBirthday_temp);
+        borrowerGenderValidator(borrowerGender_temp);
+        borrowerPhoneNoValidator(borrowerPhoneNo_temp);
+        borrowerEmaiAddressValidator(borrowerEmailAddress_temp);
+
         return borrowerApi.insertBorrower(
                 borrowerName_temp,
                 borrowerBirthday_temp,
@@ -78,6 +87,76 @@ public class BorrowerService {
 
             return response;
         });
+    }
+
+    // VALIDATORS METHOD ===================================================== //
+    private void borrowerNameValidator(String borrowerName_temp) {
+
+        if (borrowerName_temp == null || borrowerName_temp.isBlank()) {
+
+            throw new IllegalArgumentException("Borrower name cannot be empty.");
+        }
+    }
+
+    private void borrowerBirthdayValidator(LocalDate borrowerBirthday_temp) {
+
+        if (ChronoUnit.YEARS.between(borrowerBirthday_temp, LocalDate.now()) < 18) {
+
+            throw new IllegalArgumentException("Borrower under 18 cannot create their own account.");
+        }
+    }
+
+    private void borrowerGenderValidator(char borrowerGender_temp) {
+
+        if (borrowerGender_temp != 'M' && borrowerGender_temp != 'm' &&
+                borrowerGender_temp != 'F' && borrowerGender_temp != 'f' &&
+                borrowerGender_temp != ' ' && borrowerGender_temp != '\0'
+        ) {
+
+            throw  new IllegalArgumentException("Invalid borrower gender input.");
+        }
+    }
+
+    private void borrowerPhoneNoValidator(String borrowerPhoneNo_temp) {
+
+        if (borrowerPhoneNo_temp == null || borrowerPhoneNo_temp.isBlank()) {
+
+            throw new IllegalArgumentException("Borrower phone number cannot be empty.");
+        }
+
+        if (!borrowerPhoneNo_temp.trim().matches("[0-9+()\\-\\s]+")) {
+
+            throw new IllegalArgumentException("Phone number contains invalid characters.");
+        }
+
+        String digitsOnly = borrowerPhoneNo_temp.trim().replaceAll("\\D", "");
+
+        if (digitsOnly.length() < 7 || digitsOnly.length() > 15) {
+
+            throw new IllegalArgumentException("Phone number must contain 7 to 15 digits.");
+        }
+    }
+
+    private void borrowerEmaiAddressValidator(String borrowerEmailAddress_temp) {
+
+        if (!borrowerEmailAddress_temp.isBlank()) {
+
+            if (!borrowerEmailAddress_temp.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+                throw new IllegalArgumentException("Please enter a valid email address.");
+            }
+        }
+    }
+
+    private void borrowerStatusValidator(String borrowerStatus_temp) {
+
+        if (!java.util.Set.of(
+                "ACTIVE",
+                "INACTIVE"
+        ).contains(borrowerStatus_temp)) {
+
+            throw new IllegalArgumentException("Invalid borrower status.");
+        }
     }
 
 }
