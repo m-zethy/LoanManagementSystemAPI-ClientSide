@@ -14,6 +14,7 @@ import com.loanmanagement.client.dto.PaymentResponse;
 
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -131,63 +132,14 @@ public class PaymentApi {
         });
     }
 
-    public CompletableFuture<Void> deletePayment(int paymentId) throws SQLException {
+    public CompletableFuture<HttpResponse<String>> deletePayment(int paymentId) {
 
         HttpRequest httpRequest = apiClient.createDeleteRequest("/api/payments/" + paymentId);
 
-        return apiClient.sendAsyncRequest(httpRequest).thenAccept(response -> {
+        return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {
 
-            System.out.println("Status: " + response.statusCode());
+            return response;
         });
-    }
-
-
-    // VALIDATOR METHODS ==================================================== //
-    private void paymentTitleValidator(String paymentTitle_temp) {
-
-        if (paymentTitle_temp == null || paymentTitle_temp.isBlank()) {
-
-            throw new IllegalArgumentException("Payment title cannot be empty.");
-        }
-    }
-
-    private void paymentLoanAccountIDValidator(int paymentLoanAccountID_temp) throws SQLException {
-
-        if (paymentLoanAccountID_temp < 200001 && paymentLoanAccountID_temp > 299999) {
-
-            throw new IllegalArgumentException("Invalid loan account ID.");
-        }
-        /*
-        if (!loanAccountManagement.getAllLoanAccountID().contains(paymentLoanAccountID_temp)) {
-
-            throw new IllegalArgumentException("Loan ID doesn't exists.");
-        }
-
-         */
-    }
-
-    private void paymentAmountValidator(BigDecimal paymentAmount_temp) {
-
-        if (paymentAmount_temp.compareTo(BigDecimal.ZERO) <= 0) {
-
-            throw new IllegalArgumentException("Amount inputted must be greater than zero.");
-        }
-    }
-
-    private void paymentMethodValidator(String paymentMethod_temp) {
-
-        if (paymentMethod_temp == null || paymentMethod_temp.isBlank()) {
-
-            throw new IllegalArgumentException("Interest type cannot be blank.");
-        }
-
-        if (!paymentMethod_temp.toLowerCase().contains("cash") &&
-                !paymentMethod_temp.toLowerCase().contains("bank") &&
-                !paymentMethod_temp.toLowerCase().contains("check")
-        ) {
-
-            throw new IllegalArgumentException("Chosen payment method is invalid.");
-        }
     }
 
 }

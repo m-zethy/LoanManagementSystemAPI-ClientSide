@@ -2,8 +2,9 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.*;
-import DomainClasses.*;
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.dto.BorrowerRequest;
+import com.loanmanagement.client.dto.BorrowerResponse;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
