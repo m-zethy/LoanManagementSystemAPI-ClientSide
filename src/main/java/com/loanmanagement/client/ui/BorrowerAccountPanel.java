@@ -2,7 +2,8 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import GUI.AddBorrowerPanel;
+import com.loanmanagement.client.ui.AddBorrowerPanel;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.loanmanagement.client.service.BorrowerService;
 import com.loanmanagement.client.dto.BorrowerRequest;
 import com.loanmanagement.client.dto.BorrowerResponse;
@@ -15,6 +16,7 @@ import javax.swing.event.*;
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.sql.SQLException;
+import java.util.concurrent.CompletableFuture;
 
 
 // MAIN CLASS ================================================================ //
@@ -222,33 +224,26 @@ public class BorrowerAccountPanel extends JPanel {
 
 
     // CREATE METHODS ======================================================== //
-    public void createAccount_temp(
+    public CompletableFuture<BorrowerResponse> createBorrower(
             String borrowerName_temp,
-            LocalDate borrowerAge_temp,
+            LocalDate borrowerBirthday,
             char borrowerGender_temp,
             String borrowerAddress_temp,
             String borrowerPhoneNo_temp,
             String borrowerEmailAddress_temp
-    ) throws SQLException, IllegalArgumentException {
+    ) throws JsonProcessingException {
 
-        int borrowerID_temp = borrowerManagement.createBorrowerAccount(
+        return borrowerService.createBorrower(
                 borrowerName_temp,
-                borrowerAge_temp,
+                borrowerBirthday,
                 borrowerGender_temp,
                 borrowerAddress_temp,
                 borrowerPhoneNo_temp,
                 borrowerEmailAddress_temp
-        );
+        ).thenApply(response -> {
 
-        addBorrowerCard(
-                borrowerID_temp,
-                borrowerName_temp.trim(),
-                borrowerPhoneNo_temp.trim(),
-                borrowerEmailAddress_temp.trim(),
-                borrowerAddress_temp.trim(),
-                borrowerManagement.getBorrowerStatus(borrowerID_temp),
-                1
-        );
+            return response;
+        });
     }
 
     private void addBorrowerCard(
