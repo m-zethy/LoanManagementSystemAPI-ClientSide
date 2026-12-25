@@ -250,8 +250,18 @@ public class LoanCard extends JPanel {
         return loanAccountID;
     }
 
+    public int getLoanCardBorrowerId() {
+
+        return borrowerID;
+    }
+
     public String getLoanAccountCardBorrowerID() {
         return String.valueOf(borrowerID);
+    }
+
+    public BigDecimal getLoanCardOutstandingBalance() {
+
+        return outstandingBalance;
     }
 
     public void setLoanAccountCardOutstandingBalance(BigDecimal newOutstandongBalance_temp) {
@@ -264,6 +274,11 @@ public class LoanCard extends JPanel {
 
         status = newStatus_temp;
         statusLabel.setText("Status: " + status);
+    }
+
+    public String getLoanCardStatus() {
+
+        return status;
     }
 
     public void loanAccountCardRefresh() {

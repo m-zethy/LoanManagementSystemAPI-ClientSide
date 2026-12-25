@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 
 // MAIN CLASS ================================================================ //
@@ -166,7 +167,7 @@ public class ExpandLoanCard extends JPanel {
 
             if (payment == null) continue;
 
-            if (payment.getPaymentLoanId() == loan.getLoanId()) {
+            if (Objects.equals(payment.getPaymentLoanId(), loan.getLoanId())) {
 
                 addPaymentCard(
                         payment.getPaymentId(),

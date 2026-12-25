@@ -17,6 +17,7 @@ import java.sql.SQLException;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
@@ -48,6 +49,8 @@ public class LoanAccountPanel extends JPanel {
 
 
     // CONSTRUCTOR =========================================================== //
+    public LoanAccountPanel() {}
+
     public LoanAccountPanel(LoanService loanService, BorrowerService borrowerService, PaymentService paymentService) throws JsonProcessingException {
 
         this.borrowerService = borrowerService;
@@ -295,6 +298,11 @@ public class LoanAccountPanel extends JPanel {
         );
     }
 
+    public BigDecimal getLoanCardOutstandingBalance(int loanId) {
+
+        return allLoanAccountCards.get(loanId).getLoanCardOutstandingBalance();
+    }
+
     public void updateLoanAccountCardOutstandingBalance(int loanAccountID_temp, BigDecimal newLoanAccountOutstandingBalance) {
 
         LoanCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
@@ -309,6 +317,28 @@ public class LoanAccountPanel extends JPanel {
 
         loanAccountCard.setLoanAccountCardStatus(newStatus_temp);
         loanAccountCard.loanAccountCardRefresh();
+    }
+
+    public ArrayList<String> getSisterLoanStatusByLoanId(int loanId) {
+
+        ArrayList<String> array = new ArrayList<>();
+
+        int borrowerId = allLoanAccountCards.get(loanId).getLoanCardBorrowerId();
+
+        for (LoanCard loanCard : allLoanAccountCards.values()) {
+
+            if (loanCard.getLoanCardBorrowerId() == borrowerId) {
+
+                array.add(loanCard.getLoanCardStatus());
+            }
+        }
+
+        return array;
+    }
+
+    public int getBorrowerIdByLoanId(int loanId) {
+
+        return allLoanAccountCards.get(loanId).getLoanCardBorrowerId();
     }
 
 

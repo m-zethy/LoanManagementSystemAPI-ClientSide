@@ -48,6 +48,8 @@ public class BorrowerAccountPanel extends JPanel {
 
 
     // CONSTRUCTOR =========================================================== //
+    public BorrowerAccountPanel() {}
+
     public BorrowerAccountPanel(BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) {
 
         this.borrowerService = borrowerService;

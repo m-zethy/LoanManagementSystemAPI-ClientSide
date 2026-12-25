@@ -262,6 +262,8 @@ public class AddBorrowerPanel extends JPanel {
                         response.getBorrowerStatus(),
                         1
                 );
+
+
             });
 
             closeDialog();

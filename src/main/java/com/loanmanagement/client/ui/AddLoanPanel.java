@@ -267,6 +267,11 @@ public class AddLoanPanel extends JPanel {
                             response.getLoanStatus(),
                             response.getLoanFutureValue()
                     );
+
+                    new BorrowerAccountPanel().updateBorrowerCardStatus(response.getLoanBorrowerId(), "ACTIVE");
+                }).exceptionally(exception -> {
+                    exception.printStackTrace();
+                    return null;
                 });
 
             } catch (JsonProcessingException ex) {

@@ -115,6 +115,8 @@ public class LoanApi {
 
         String json = objectMapper.writeValueAsString(loanRequest);
 
+        System.out.println(json);
+
         HttpRequest httpRequest = apiClient.createPostRequest("/api/loans", json);
 
         return apiClient.sendAsyncRequest(httpRequest).thenApply(response -> {

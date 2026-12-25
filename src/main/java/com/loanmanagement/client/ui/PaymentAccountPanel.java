@@ -44,12 +44,17 @@ public class PaymentAccountPanel extends JPanel {
     private PaymentService paymentService;
     private BorrowerCard selectedBorrowerCard;
 
+    private BorrowerAccountPanel borrowerAccountPanel;
+    private LoanAccountPanel loanAccountPanel;
+
 
     // CONSTRUCTOR =========================================================== //
-    public PaymentAccountPanel(PaymentService paymentService, LoanService loanService) {
+    public PaymentAccountPanel(PaymentService paymentService, LoanService loanService, BorrowerAccountPanel borrowerAccountPanel, LoanAccountPanel loanAccountPanel) {
 
         this.loanService = loanService;
         this.paymentService = paymentService;
+        this.borrowerAccountPanel = borrowerAccountPanel;
+        this.loanAccountPanel =loanAccountPanel;
         allPaymentCard = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -169,7 +174,7 @@ public class PaymentAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddPaymentPanel(this, this.paymentService, this.loanService));
+            dialog.add(new AddPaymentPanel(this, this.paymentService, this.loanService, this.borrowerAccountPanel, this.loanAccountPanel));
             dialog.setVisible(true);
         });
 

@@ -77,12 +77,10 @@ public class LoanService {
             int loanBorrowerId,
             BigDecimal loanPrincipalAmount,
             String loanInterestType_temp,
-            BigDecimal loanInterestRate_temp,
+            BigDecimal loanInterestRate,
             BigDecimal loanTimeNumber,
             String loanTimeType
     ) throws JsonProcessingException {
-
-        BigDecimal loanInterestRate = loanInterestRate_temp.divide(new BigDecimal("100"));
 
         loanAccountBorrowerIDValidator(loanBorrowerId);
         loanAccountPrincipalAmountValidator(loanPrincipalAmount);

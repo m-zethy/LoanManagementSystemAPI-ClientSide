@@ -12,6 +12,8 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 
 // IMPORT JAVA LIBRARY (SWING) =============================================== //
@@ -52,15 +54,22 @@ public class AddPaymentPanel extends JPanel {
     private JButton createAccount;
     private JButton cancelCreation;
 
+    private BorrowerAccountPanel borrowerAccountPanel;
+    private LoanAccountPanel loanAccountPanel;
+
 
     // CONSTRUCTOR =========================================================== //
-    public AddPaymentPanel(PaymentAccountPanel paymentAccountPanel, PaymentService paymentService, LoanService loanService) {
+    public AddPaymentPanel(PaymentAccountPanel paymentAccountPanel, PaymentService paymentService, LoanService loanService,
+                           BorrowerAccountPanel borrowerAccountPanel, LoanAccountPanel loanAccountPanel) {
 
         try {
 
             this.paymentAccountPanel = paymentAccountPanel;
             this.paymentService = paymentService;
             this.loanService = loanService;
+
+            this.borrowerAccountPanel = borrowerAccountPanel;
+            this.loanAccountPanel = loanAccountPanel;
 
             setLayout(new BorderLayout(10, 15));
             setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -201,6 +210,30 @@ public class AddPaymentPanel extends JPanel {
                     response.getPaymentAmount(),
                     response.getPaymentDateOfCreation()
             );
+
+            BigDecimal loanOutstandingBalance = loanAccountPanel.getLoanCardOutstandingBalance(response.getPaymentLoanId());
+            System.out.println(loanOutstandingBalance);
+            BigDecimal adjustedOB = loanOutstandingBalance.subtract(response.getPaymentAmount());
+            System.out.println(adjustedOB);
+
+            if (adjustedOB.compareTo(BigDecimal.ZERO) == 0) {
+
+                loanAccountPanel.updateLoanAccountCardOutstandingBalance(response.getPaymentLoanId(), adjustedOB);
+                loanAccountPanel.updateLoanAccountCardStatus(response.getPaymentLoanId(), "FULLY PAID");
+            } else {
+
+                loanAccountPanel.updateLoanAccountCardOutstandingBalance(response.getPaymentLoanId(), adjustedOB);
+            }
+
+            ArrayList<String> loanStatuses = loanAccountPanel.getSisterLoanStatusByLoanId(response.getPaymentLoanId());
+
+            if (Arrays.stream(loanStatuses.toArray()).allMatch("FULLY PAID"::equals)) {
+
+                borrowerAccountPanel.updateBorrowerCardStatus(loanAccountPanel.getBorrowerIdByLoanId(response.getPaymentLoanId()), "INACTIVE");
+            } else {
+
+                borrowerAccountPanel.updateBorrowerCardStatus(loanAccountPanel.getBorrowerIdByLoanId(response.getPaymentLoanId()), "ACTIVE");
+            }
         });
 
         closeDialog();
