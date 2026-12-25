@@ -2,6 +2,9 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.service.LoanService;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.sql.SQLException;
@@ -35,6 +38,9 @@ public class BorrowerCard extends JPanel {
     private boolean selected = false;
     private Runnable selectionAction;
 
+    private BorrowerService borrowerService;
+    private LoanService loanService;
+
     // Constructor
     public BorrowerCard(
             int borrowerID,
@@ -43,7 +49,9 @@ public class BorrowerCard extends JPanel {
             String emailAddress,
             String address,
             String status,
-            int loanCount
+            int loanCount,
+            BorrowerService borrowerService,
+            LoanService loanService
     ) {
 
         this.borrowerID = borrowerID;
@@ -53,6 +61,8 @@ public class BorrowerCard extends JPanel {
         this.address = address;
         this.status = status;
         this.loanCount = loanCount;
+        this.borrowerService = borrowerService;
+        this.loanService = loanService;
 
         setLayout(new BorderLayout(10, 10));
 
@@ -138,10 +148,10 @@ public class BorrowerCard extends JPanel {
 
             try {
 
-                ExpandBorrower_New expandedPanel = new ExpandBorrower_New(this);
+                ExpandBorrowerCard expandedPanel = new ExpandBorrowerCard(this, this.borrowerService, this.loanService);
 
-                MainFrame_New.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
-                MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+                MainFrame.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
+                MainFrame.getTabbedPane().setSelectedComponent(expandedPanel);
             } catch (SQLException ex) {
 
                 ex.printStackTrace();

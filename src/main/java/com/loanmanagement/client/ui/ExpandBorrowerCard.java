@@ -1,9 +1,9 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.*;
-import DomainClasses.*;
+import com.loanmanagement.client.service.*;
+import com.loanmanagement.client.dto.*;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -16,6 +16,7 @@ import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 
 
 // MAIN CLASS ================================================================ //
@@ -45,19 +46,19 @@ public class ExpandBorrowerCard extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
-    private BorrowerDetails borrower;
-    public BorrowerManagement borrowerManagement;
-    public LoanAccountManagement loanAccountManagement;
-    private LoanAccountCard selectedLoanAccountCard;
+    private BorrowerResponse borrower;
+    public BorrowerService borrowerService;
+    public LoanService loanService;
+    private LoanCard selectedLoanAccountCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public ExpandBorrowerCard(BorrowerCard card) throws SQLException {
+    public ExpandBorrowerCard(BorrowerCard card, BorrowerService borrowerService, LoanService loanService) throws SQLException {
 
-        borrowerManagement = new BorrowerManagement();
-        loanAccountManagement = new LoanAccountManagement();
+        this.borrowerService = borrowerService;
+        this.loanService = loanService;
 
-        borrower = borrowerManagement.getBorrower(card.getBorrowerCardID());
+        borrower = borrowerService.getBorrowerById(card.getBorrowerCardID());
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -112,7 +113,7 @@ public class ExpandBorrowerCard extends JPanel {
         email = new JLabel(borrower.getBorrowerEmailAddress());
         email.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        ID = new JLabel("B" + String.valueOf(borrower.getBorrowerID()));
+        ID = new JLabel("B" + String.valueOf(borrower.getBorrowerId()));
         ID.setFont(new Font("Arial", Font.BOLD, 22));
         ID.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
@@ -165,23 +166,23 @@ public class ExpandBorrowerCard extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingLoans() throws SQLException {
+    private void initializeExistingLoans() {
 
-        HashMap<Integer, LoanAccountDetails> allLoanAccount = loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, LoanResponse> allLoanAccount = loanService.getLoanContainer();
 
-        for (LoanAccountDetails loanAccount : allLoanAccount.values()) {
+        for (LoanResponse loanAccount : allLoanAccount.values()) {
 
             if (loanAccount == null) continue;
 
-            if (loanAccount.getLoanAccountBorrowerID() == borrower.getBorrowerID()) {
+            if (Objects.equals(loanAccount.getLoanBorrowerId(), borrower.getBorrowerId())) {
 
                 addLoanAccountCard(
-                        loanAccount.getLoanAccountID(),
-                        loanAccount.getLoanAccountPrincipalAmount(),
-                        loanAccount.getLoanAccountDateOfcreation(),
-                        loanAccount.getLoanAccountBorrowerID(),
-                        loanAccount.getLoanAccountLoanStatus(),
-                        loanAccount.getLoanAccountFutureValue()
+                        loanAccount.getLoanId(),
+                        loanAccount.getLoanPrincipalAmount(),
+                        loanAccount.getLoanDateOfCreation(),
+                        loanAccount.getLoanBorrowerId(),
+                        loanAccount.getLoanStatus(),
+                        loanAccount.getLoanFutureValue()
                 );
             }
         }
@@ -191,7 +192,7 @@ public class ExpandBorrowerCard extends JPanel {
 
         addAccountButton.addActionListener(e -> {
 
-            MainFrame_New.getTabbedPane().remove(this);
+            MainFrame.getTabbedPane().remove(this);
         });
     }
 
@@ -203,9 +204,9 @@ public class ExpandBorrowerCard extends JPanel {
             int borrowerID,
             String status,
             BigDecimal futureValue
-    ) throws SQLException {
+    ) {
 
-        LoanAccountCard loanAccountCard = new LoanAccountCard(
+        LoanCard loanAccountCard = new LoanCard(
                 loanAccountID,
                 principalAmount,
                 date,
@@ -234,7 +235,7 @@ public class ExpandBorrowerCard extends JPanel {
 
         for (Component component : loanAccountListPanel.getComponents()) {
 
-            if (component instanceof LoanAccountCard) {
+            if (component instanceof LoanCard) {
                 totalLoans++;
             }
         }
@@ -244,7 +245,7 @@ public class ExpandBorrowerCard extends JPanel {
         );
     }
 
-    public void selectLoanAccountCard(LoanAccountCard card) {
+    public void selectLoanAccountCard(LoanCard card) {
 
         if (card == null) {
             return;

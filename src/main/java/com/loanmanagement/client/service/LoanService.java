@@ -34,18 +34,23 @@ public class LoanService {
 
         this.loanApi = loanApi;
         loanContainer = new HashMap<>();
-
-        initializeLoanContainer().thenAccept(response -> SwingUtilities.invokeLater(() -> {
-
-            response.forEach(loanContainer::putIfAbsent);
-        }));
     }
 
 
     // INITIALIZATION METHODS ===== //
-    public CompletableFuture<HashMap<Integer, LoanResponse>> initializeLoanContainer() {
+    public CompletableFuture<Void> initializeLoanContainer() {
 
-        return loanApi.getAllLoans();
+        return loanApi.getAllLoans().thenAccept(response -> {
+
+            response.forEach(response::putIfAbsent);
+        });
+    }
+
+
+    // ACCESS METHODS ===== //
+    public HashMap<Integer, LoanResponse> getLoanContainer() {
+
+        return loanContainer;
     }
 
 

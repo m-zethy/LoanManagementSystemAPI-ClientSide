@@ -52,6 +52,11 @@ public class BorrowerService {
         return borrowerContainer;
     }
 
+    public BorrowerResponse getBorrowerById(int borrowrId) {
+
+        return borrowerContainer.get(borrowrId);
+    }
+
 
     // CREATE METHOD ===== //
     public CompletableFuture<BorrowerResponse> createBorrower(

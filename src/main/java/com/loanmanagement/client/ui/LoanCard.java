@@ -1,4 +1,4 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -49,7 +49,7 @@ public class LoanCard extends JPanel {
             String status_temp,
             //BigDecimal futureValue_temp,
             BigDecimal outstandingBalance_temp
-    ) throws SQLException {
+    ) {
 
         loanAccountID = loanAccountID_temp;
         principalAmount = principalAmount_temp;
@@ -148,7 +148,7 @@ public class LoanCard extends JPanel {
 
         expandButton.addActionListener(e -> {
 
-            ExpandLoanAccount_New_New expandedPanel = null;
+            ExpandLoanCard expandedPanel = null;
             try {
                 expandedPanel = new ExpandLoanAccount_New_New(this);
             } catch (SQLException ex) {

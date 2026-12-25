@@ -2,8 +2,10 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.*;
-import DomainClasses.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.dto.LoanResponse;
+import com.loanmanagement.client.ui.LoanCard;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -20,7 +22,7 @@ import java.util.HashMap;
 public class LoanAccountPanel extends JPanel {
 
     // MAIN VARIABLES ======================================================== //
-    private HashMap<Integer, LoanAccountCard> allLoanAccountCards;
+    private HashMap<Integer, LoanResponse> allLoanAccountCards;
 
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -36,14 +38,14 @@ public class LoanAccountPanel extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
-    public LoanAccountManagement loanAccountManagement;
-    private LoanAccountCard selectedLoanAccountCard;
+    private LoanService loanService;
+    private LoanCard selectedLoanAccountCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public LoanAccountPanel() throws SQLException {
+    public LoanAccountPanel(LoanService loanService) throws SQLException {
 
-        loanAccountManagement = new LoanAccountManagement();
+        this.loanService = loanService;
         allLoanAccountCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -119,7 +121,24 @@ public class LoanAccountPanel extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingLoanAccounts() throws SQLException {
+    private void initializeExistingLoanAccounts() throws JsonProcessingException {
+
+        loanService.initializeLoanContainer().thenRun(() -> SwingUtilities.invokeLater(() -> {
+
+            HashMap<Integer, LoanResponse> allLoans = loanService.getLoanContainer();
+
+            for (LoanResponse loan : allLoans.values()) {
+
+                addLoanAccountCard(
+                        loan.getLoanId(),
+                        loan.getLoanPrincipalAmount(),
+                        loan.getLoanDateOfCreation(),
+                        loan.getLoanBorrowerId(),
+                        loan.getLoanStatus(),
+                        loan.getLoanOutstandingBalance()
+                );
+            }
+        }));
 
         HashMap<Integer, LoanAccountDetails> allLoanAccount = loanAccountManagement.getAllLoanAccounts();
 
@@ -259,10 +278,10 @@ public class LoanAccountPanel extends JPanel {
             int borrowerID,
             String status,
             BigDecimal futureValue
-    ) throws SQLException {
+    ) {
 
 
-        LoanAccountCard loanAccountCard = new LoanAccountCard(
+        LoanCard loanAccountCard = new LoanCard(
                 loanAccountID,
                 principalAmount,
                 date,
