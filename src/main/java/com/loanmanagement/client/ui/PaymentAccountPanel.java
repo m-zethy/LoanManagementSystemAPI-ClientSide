@@ -2,8 +2,9 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.*;
-import DomainClasses.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.loanmanagement.client.service.*;
+import com.loanmanagement.client.dto.*;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -16,13 +17,14 @@ import java.time.LocalDate;
 import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.concurrent.CompletableFuture;
 
 
 // MAIN CLASS ================================================================ //
 public class PaymentAccountPanel extends JPanel {
 
     // MAIN VARIABLES ======================================================== //
-    private ArrayList<PaymentCard_New> allPaymentCard;
+    private ArrayList<PaymentCard> allPaymentCard;
 
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -38,14 +40,16 @@ public class PaymentAccountPanel extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
-    public PaymentsManagement paymentsManagement;
+    private LoanService loanService;
+    private PaymentService paymentService;
     private BorrowerCard selectedBorrowerCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public PaymentAccountPanel() throws SQLException {
+    public PaymentAccountPanel(PaymentService paymentService, LoanService loanService) {
 
-        paymentsManagement = new PaymentsManagement();
+        this.loanService = loanService;
+        this.paymentService = paymentService;
         allPaymentCard = new ArrayList<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -131,22 +135,25 @@ public class PaymentAccountPanel extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingPayments() throws SQLException {
+    private void initializeExistingPayments() {
 
-        HashMap<Integer, PaymentDetails> allPayments = paymentsManagement.getAllPayments();
+        paymentService.initializeLoanContainer().thenRun(() -> SwingUtilities.invokeLater(() -> {
 
-        for (PaymentDetails payment : allPayments.values()) {
+            HashMap<Integer, PaymentResponse> allPayments = paymentService.getPaymentContainer();
 
-            if (payment == null) continue;
+            for (PaymentResponse payment : allPayments.values()) {
 
-            addPaymentCard(
-                    payment.getPaymentID(),
-                    payment.getPaymentTitle(),
-                    payment.getPaymentLoanAccountID(),
-                    payment.getPaymentAmount(),
-                    payment.getPaymentDateOfCreation()
-            );
-        }
+                if (payment == null) continue;
+
+                addPaymentCard(
+                        payment.getPaymentId(),
+                        payment.getPaymentTitle(),
+                        payment.getPaymentLoanId(),
+                        payment.getPaymentAmount(),
+                        payment.getPaymentDateOfCreation()
+                );
+            }
+        }));
     }
 
     private void initializeEvents() {
@@ -162,7 +169,7 @@ public class PaymentAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddPaymentsPanel_New_New(this));
+            dialog.add(new AddPaymentPanel(this, this.paymentService, this.loanService));
             dialog.setVisible(true);
         });
 
@@ -194,14 +201,14 @@ public class PaymentAccountPanel extends JPanel {
 
         if (searchText.isBlank()) {
 
-            for (PaymentCard_New card : allPaymentCard) {
+            for (PaymentCard card : allPaymentCard) {
 
                 paymentListPanel.add(card);
                 paymentListPanel.add(Box.createVerticalStrut(10));
             }
         } else {
 
-            for (PaymentCard_New card : allPaymentCard) {
+            for (PaymentCard card : allPaymentCard) {
 
                 if (String.valueOf(card.getPaymentCardID()).trim().toLowerCase().contains(searchText) ||
                         card.getPaymentCardTitle().trim().toLowerCase().contains(searchText)) {
@@ -218,30 +225,25 @@ public class PaymentAccountPanel extends JPanel {
 
 
     // CREATE METHODS ======================================================== //
-    public void createAccount(
+    public CompletableFuture<PaymentResponse> createAccount(
             String paymentTitle_temp,
             int paymentloanAccountID_temp,
             BigDecimal paymentAmount_temp,
             String paymentMethod_temp
-    ) throws SQLException, IllegalArgumentException {
+    ) throws JsonProcessingException  {
 
-        int paymentID_temp = paymentsManagement.createPayment(
+        return paymentService.createPayment(
                 paymentTitle_temp,
                 paymentloanAccountID_temp,
                 paymentAmount_temp,
                 paymentMethod_temp
-        );
+        ).thenApply(response -> {
 
-        addPaymentCard(
-                paymentID_temp,
-                paymentTitle_temp,
-                paymentloanAccountID_temp,
-                paymentAmount_temp,
-                paymentsManagement.getPaymentDateOfCreation(paymentID_temp)
-        );
+            return response;
+        });
     }
 
-    private void addPaymentCard(
+    public void addPaymentCard(
             int paymentID,
             String paymentTitle,
             int paymentLoanAccountID,
@@ -249,7 +251,7 @@ public class PaymentAccountPanel extends JPanel {
             LocalDateTime paymentDateOfCreation
     ) {
 
-        PaymentCard_New paymentCard = new PaymentCard_New(
+        PaymentCard paymentCard = new PaymentCard(
                 paymentID,
                 paymentTitle,
                 paymentLoanAccountID,
@@ -286,9 +288,9 @@ public class PaymentAccountPanel extends JPanel {
         );
     }
 
-    public void insertPaymentTransaction(PaymentDetails payment) throws SQLException {
+    public void insertPaymentTransaction(PaymentResponse payment) throws SQLException {
 
-        MainFrame_New.getDashboardPanel().insertNewPaymentTransaction(payment);
+        MainFrame.getDashboardPanel().insertNewPaymentTransaction(payment);
     }
 
 

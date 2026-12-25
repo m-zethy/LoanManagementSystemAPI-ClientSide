@@ -1,8 +1,10 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 //IMPORT PACKAGES ============================================================ //
-import ManagementClasses.PaymentsManagement;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -21,8 +23,9 @@ import javax.swing.text.MaskFormatter;
 public class AddPaymentPanel extends JPanel {
 
     // MAIN VARIABLES ======================================================== //
-    private PaymentsPanel_New_New paymentAccountPanel;
-    private PaymentsManagement paymentsManagement;
+    private PaymentAccountPanel paymentAccountPanel;
+    private PaymentService paymentService;
+    private LoanService loanService;
 
     private JPanel headerPanel;
     private JPanel paymentDetailsPanel;
@@ -51,17 +54,13 @@ public class AddPaymentPanel extends JPanel {
 
 
     // CONSTRUCTOR =========================================================== //
-    public AddPaymentPanel(PaymentsPanel_New_New paymentPanel) {
-
-        if (paymentPanel == null) {
-
-            throw new IllegalArgumentException("Payment panel cannot be null.");
-        }
+    public AddPaymentPanel(PaymentAccountPanel paymentAccountPanel, PaymentService paymentService, LoanService loanService) {
 
         try {
 
-            this.paymentAccountPanel = paymentPanel;
-            this.paymentsManagement = new PaymentsManagement();
+            this.paymentAccountPanel = paymentAccountPanel;
+            this.paymentService = paymentService;
+            this.loanService = loanService;
 
             setLayout(new BorderLayout(10, 15));
             setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -102,7 +101,7 @@ public class AddPaymentPanel extends JPanel {
 
         cboLoanAccountID = new JComboBox<>();
         cboLoanAccountID.addItem("");
-        for (String option : paymentsManagement.getPaymentAllLoanAccountIDAndBorrowerID()) {
+        for (String option : loanService.getLoanIdsAndNames()) {
             cboLoanAccountID.addItem(option);
         }
 
@@ -165,12 +164,12 @@ public class AddPaymentPanel extends JPanel {
         footerPanel.add(createAccount);
     }
 
-    public void initializeEvents() throws SQLException {
+    public void initializeEvents()  {
 
         createAccount.addActionListener(e -> {
             try {
                 createPayment();
-            } catch (SQLException ex) {
+            } catch (JsonProcessingException ex) {
                 ex.printStackTrace();
             }
         });
@@ -180,7 +179,7 @@ public class AddPaymentPanel extends JPanel {
 
 
     // CREATE & CLOSE METHODS ================================================ //
-    private void createPayment() throws SQLException {
+    private void createPayment() throws JsonProcessingException {
 
         String paymentTitle = txtTitle.getText();
         int paymentLoanAccountID = Integer.parseInt(String.valueOf(cboLoanAccountID.getSelectedItem()).split("-")[0].trim().substring(1));
@@ -193,7 +192,16 @@ public class AddPaymentPanel extends JPanel {
                 paymentLoanAccountID,
                 paymentAmount,
                 paymentMethod
-        );
+        ).thenAccept(response -> {
+
+            paymentAccountPanel.addPaymentCard(
+                    response.getPaymentId(),
+                    response.getPaymentTitle(),
+                    response.getPaymentLoanId(),
+                    response.getPaymentAmount(),
+                    response.getPaymentDateOfCreation()
+            );
+        });
 
         closeDialog();
     }

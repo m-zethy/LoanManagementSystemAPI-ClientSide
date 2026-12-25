@@ -16,6 +16,7 @@ import javax.swing.*;
 import java.math.BigDecimal;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
@@ -56,6 +57,16 @@ public class LoanService {
     public LoanResponse getLoanById(int loanId) {
 
         return loanContainer.get(loanId);
+    }
+
+    public ArrayList<String> getLoanIdsAndNames() {
+
+        ArrayList<String> array = new ArrayList<>();
+
+        for (LoanResponse loan : loanContainer.values()) {
+
+            array.add("L" + loan.getLoanId() + " - B" + loan.getLoanBorrowerId());
+        }
     }
 
 
