@@ -2,6 +2,7 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
+import GUI.AddBorrowerPanel;
 import com.loanmanagement.client.service.BorrowerService;
 import com.loanmanagement.client.dto.BorrowerRequest;
 import com.loanmanagement.client.dto.BorrowerResponse;
@@ -36,14 +37,14 @@ public class BorrowerAccountPanel extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
-    public BorrowerManagement borrowerManagement;
+    public BorrowerService borrowerService;
     private BorrowerCard selectedBorrowerCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public BorrowerAccountPanel() throws SQLException {
+    public BorrowerAccountPanel(BorrowerService borrowerService) throws SQLException {
 
-        borrowerManagement = new BorrowerManagement();
+        this.borrowerService = borrowerService;
         allBorrowerCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -129,24 +130,27 @@ public class BorrowerAccountPanel extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingBorrowers() throws SQLException {
+    private void initializeExistingBorrowers() {
 
-        HashMap<Integer, BorrowerDetails> allBorrowers = borrowerManagement.getAllBorrowers();
+        borrowerService.initializeBorrowerContainer().thenRun(() -> SwingUtilities.invokeLater(() -> {
 
-        for (BorrowerDetails borrower : allBorrowers.values()) {
+            HashMap<Integer, BorrowerResponse> allBorrowers = borrowerService.getBorrowerContainer();
 
-            if (borrower == null) continue;
+            for (BorrowerResponse borrower : allBorrowers.values()) {
 
-            addBorrowerCard(
-                    borrower.getBorrowerID(),
-                    borrower.getBorrowerName(),
-                    borrower.getBorrowerPhoneNo(),
-                    borrower.getBorrowerEmailAddress(),
-                    borrower.getBorrowerAddress(),
-                    borrower.getBorrowerStatus(),
-                    1
-            );
-        }
+                if (borrower == null) continue;
+
+                addBorrowerCard(
+                        borrower.getBorrowerId(),
+                        borrower.getBorrowerName(),
+                        borrower.getBorrowerPhoneNo(),
+                        borrower.getBorrowerEmailAddress(),
+                        borrower.getBorrowerAddress(),
+                        borrower.getBorrowerStatus(),
+                        1
+                );
+            }
+        }));
     }
 
     private void initializeEvents() {
@@ -162,7 +166,7 @@ public class BorrowerAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddBorrowerPanel_New(this));
+            dialog.add(new AddBorrowerPanel(this));
             dialog.setVisible(true);
         });
 

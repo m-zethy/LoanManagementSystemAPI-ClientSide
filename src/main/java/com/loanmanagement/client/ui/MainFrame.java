@@ -4,7 +4,10 @@ import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 
-import ManagementClasses.*;
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
+
 import java.awt.Window;
 import java.sql.SQLException;
 import javax.swing.SwingUtilities;
@@ -14,9 +17,9 @@ public class MainFrame extends JFrame {
     private static JTabbedPane tabbedPane;
 
     // Management Classes
-    private BorrowerManagement borrowerManagement;
-    private LoanAccountManagement loanAccountManagement;
-    private PaymentsManagement paymentsManagement;
+    private BorrowerService borrowerService;
+    private LoanService loanService;
+    private PaymentService paymentService;
 
     //Panel (GUI) Classes
     private static DashboardPanel dashboardPanel;
@@ -24,20 +27,15 @@ public class MainFrame extends JFrame {
     private static LoanAccountPanel loanAccountPanel;
     private static PaymentAccountPanel paymentAccountPanel;
 
-    public MainFrame() {
+    public MainFrame(BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) {
 
-        initializeManagementClasses();
+        this.borrowerService = borrowerService;
+        this.loanService = loanService;
+        this.paymentService = paymentService;
 
         initializeFrame();
         initializeComponents();
         addComponents();
-    }
-
-    private void initializeManagementClasses() {
-
-        borrowerManagement = new BorrowerManagement();
-        loanAccountManagement = new LoanAccountManagement();
-        paymentsManagement = new PaymentsManagement();
     }
 
     private void initializeFrame() {
@@ -62,10 +60,11 @@ public class MainFrame extends JFrame {
 
         try {
 
-            dashboardPanel =  new DashboardPanel(borrowerManagement, loanAccountManagement, paymentsManagement);
-            borrowerAccountPanel = new BorrowerAccountPanel();
+            dashboardPanel =  new DashboardPanel(borrowerService, loanService, paymentService);
+            borrowerAccountPanel = new BorrowerAccountPanel(borrowerService);
             loanAccountPanel = new LoanAccountPanel();
             paymentAccountPanel = new PaymentAccountPanel();
+
             tabbedPane.addTab("Dashboard", dashboardPanel);
             tabbedPane.addTab("Borrower Accounts", borrowerAccountPanel);
             tabbedPane.addTab("Loan Accounts", loanAccountPanel);

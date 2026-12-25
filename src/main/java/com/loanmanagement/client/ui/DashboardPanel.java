@@ -1,7 +1,11 @@
 package com.loanmanagement.client.ui;
 
-import DomainClasses.*;
-import ManagementClasses.*;
+import com.loanmanagement.client.dto.BorrowerResponse;
+import com.loanmanagement.client.dto.LoanResponse;
+import com.loanmanagement.client.dto.PaymentResponse;
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
 
 import java.awt.*;
 import java.math.BigDecimal;
@@ -18,9 +22,9 @@ import javax.swing.border.LineBorder;
 
 public class DashboardPanel extends JPanel {
 
-    private BorrowerManagement borrowerManagement;
-    private LoanAccountManagement loanAccountManagement;
-    private PaymentsManagement paymentsManagement;
+    private BorrowerService borrowerService;
+    private LoanService loanService;
+    private PaymentService paymentService;
 
     private JPanel statisticsPanel;
     private JPanel recentPaymentsPanel;
@@ -31,16 +35,16 @@ public class DashboardPanel extends JPanel {
             new DecimalFormat("₱#,##0.00");
 
     public DashboardPanel(
-            BorrowerManagement borrowerManagement_temp,
-            LoanAccountManagement loanAccountManagement_temp,
-            PaymentsManagement paymentsManagement_temp
+            BorrowerService borrowerService,
+            LoanService loanService,
+            PaymentService paymentService
     ) {
 
         try {
 
-            borrowerManagement = borrowerManagement_temp;
-            loanAccountManagement = loanAccountManagement_temp;
-            paymentsManagement = paymentsManagement_temp;
+            this.borrowerService = borrowerService;
+            this.loanService = loanService;
+            this.paymentService = paymentService;
 
             initializeComponents();
             refreshDashboard();
@@ -154,6 +158,7 @@ public class DashboardPanel extends JPanel {
             try {
                 refreshDashboard();
             } catch (SQLException ex) {
+
                 System.getLogger(DashboardPanel_New.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             }
         });
@@ -198,9 +203,9 @@ public class DashboardPanel extends JPanel {
 
         statisticsPanel.removeAll();
 
-        HashMap<Integer, BorrowerDetails> borrowers = borrowerManagement.getAllBorrowers();
-        HashMap<Integer, LoanAccountDetails> loans = loanAccountManagement.getAllLoanAccounts();
-        HashMap<Integer, PaymentDetails> payments = paymentsManagement.getAllPayments();
+        HashMap<Integer, BorrowerResponse> borrowers = borrowerService.getAllBorrowers();
+        HashMap<Integer, LoanResponse> loans = loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, PaymentResponse> payments = paymentsManagement.getAllPayments();
 
         int totalBorrowers = borrowers.size();
         int totalLoans = loans.size();

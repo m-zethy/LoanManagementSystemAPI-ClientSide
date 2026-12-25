@@ -1,7 +1,9 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
+import com.loanmanagement.client.ui.BorrowerAccountPanel;
+
 import java.awt.*;
 import java.sql.SQLException;
 import java.text.ParseException;
@@ -18,7 +20,7 @@ import javax.swing.text.MaskFormatter;
 public class AddBorrowerPanel extends JPanel {
 
     // MAIN VARIABLES ======================================================== //
-    private BorrowerAccountPanel_New borrowerAccountPanel;
+    private BorrowerAccountPanel borrowerAccountPanel;
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private MaskFormatter formatter;
 
@@ -58,7 +60,7 @@ public class AddBorrowerPanel extends JPanel {
 
 
     // CONSTRUCTOR =========================================================== //
-    public AddBorrowerPanel(BorrowerAccountPanel_New borrowerAccountPanel) {
+    public AddBorrowerPanel(BorrowerAccountPanel borrowerAccountPanel) {
 
         if (borrowerAccountPanel == null) {
 

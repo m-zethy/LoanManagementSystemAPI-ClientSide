@@ -33,18 +33,23 @@ public class BorrowerService {
 
         this.borrowerApi = borrowerApi;
         borrowerContainer = new HashMap<>();
-
-        initializeBorrowerContainer().thenAccept(response -> SwingUtilities.invokeLater(() -> {
-
-            response.forEach(borrowerContainer::putIfAbsent);
-        }));
     }
 
 
     // INITIALIZATION METHODS ===== //
-    public CompletableFuture<HashMap<Integer, BorrowerResponse>> initializeBorrowerContainer() {
+    public CompletableFuture<Void> initializeBorrowerContainer() {
 
-        return borrowerApi.getAllBorrowers();
+        return borrowerApi.getAllBorrowers().thenAccept(response -> {
+
+            response.forEach(response::putIfAbsent);
+        });
+    }
+
+
+    // ACCESS METHODS ===== //
+    public HashMap<Integer, BorrowerResponse> getBorrowerContainer() {
+
+        return borrowerContainer;
     }
 
 
