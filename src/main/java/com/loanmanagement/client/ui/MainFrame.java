@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.loanmanagement.client.service.BorrowerService;
 import com.loanmanagement.client.service.LoanService;
 import com.loanmanagement.client.service.PaymentService;
@@ -61,15 +62,16 @@ public class MainFrame extends JFrame {
         try {
 
             dashboardPanel =  new DashboardPanel(borrowerService, loanService, paymentService);
-            borrowerAccountPanel = new BorrowerAccountPanel(borrowerService);
-            loanAccountPanel = new LoanAccountPanel();
-            paymentAccountPanel = new PaymentAccountPanel();
+            borrowerAccountPanel = new BorrowerAccountPanel(borrowerService, loanService, paymentService);
+            loanAccountPanel = new LoanAccountPanel(loanService, borrowerService, paymentService);
+            paymentAccountPanel = new PaymentAccountPanel(paymentService, loanService);
 
             tabbedPane.addTab("Dashboard", dashboardPanel);
             tabbedPane.addTab("Borrower Accounts", borrowerAccountPanel);
             tabbedPane.addTab("Loan Accounts", loanAccountPanel);
             tabbedPane.addTab("Payment Transactions", paymentAccountPanel);
-        } catch (SQLException e) {
+        }
+        catch (JsonProcessingException e) {
             e.printStackTrace();
         }
 

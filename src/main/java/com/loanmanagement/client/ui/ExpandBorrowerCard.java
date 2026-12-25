@@ -47,16 +47,18 @@ public class ExpandBorrowerCard extends JPanel {
     private JButton addAccountButton;
 
     private BorrowerResponse borrower;
-    public BorrowerService borrowerService;
-    public LoanService loanService;
+    private BorrowerService borrowerService;
+    private LoanService loanService;
+    private PaymentService paymentService;
     private LoanCard selectedLoanAccountCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public ExpandBorrowerCard(BorrowerCard card, BorrowerService borrowerService, LoanService loanService) throws SQLException {
+    public ExpandBorrowerCard(BorrowerCard card, BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) throws SQLException {
 
         this.borrowerService = borrowerService;
         this.loanService = loanService;
+        this.paymentService = paymentService;
 
         borrower = borrowerService.getBorrowerById(card.getBorrowerCardID());
 
@@ -212,7 +214,10 @@ public class ExpandBorrowerCard extends JPanel {
                 date,
                 borrowerID,
                 status,
-                futureValue
+                futureValue,
+                this.borrowerService,
+                this.loanService,
+                this.paymentService
         );
 
         loanAccountListPanel.add(loanAccountCard);

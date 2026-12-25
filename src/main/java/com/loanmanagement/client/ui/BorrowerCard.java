@@ -4,6 +4,7 @@ package com.loanmanagement.client.ui;
 // IMPORT JAVA LIBRARY ======================================================= //
 import com.loanmanagement.client.service.BorrowerService;
 import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -40,6 +41,7 @@ public class BorrowerCard extends JPanel {
 
     private BorrowerService borrowerService;
     private LoanService loanService;
+    private PaymentService paymentService;
 
     // Constructor
     public BorrowerCard(
@@ -51,7 +53,8 @@ public class BorrowerCard extends JPanel {
             String status,
             int loanCount,
             BorrowerService borrowerService,
-            LoanService loanService
+            LoanService loanService,
+            PaymentService paymentService
     ) {
 
         this.borrowerID = borrowerID;
@@ -63,6 +66,7 @@ public class BorrowerCard extends JPanel {
         this.loanCount = loanCount;
         this.borrowerService = borrowerService;
         this.loanService = loanService;
+        this.paymentService = paymentService;
 
         setLayout(new BorderLayout(10, 10));
 
@@ -148,7 +152,7 @@ public class BorrowerCard extends JPanel {
 
             try {
 
-                ExpandBorrowerCard expandedPanel = new ExpandBorrowerCard(this, this.borrowerService, this.loanService);
+                ExpandBorrowerCard expandedPanel = new ExpandBorrowerCard(this, this.borrowerService, this.loanService, this.paymentService);
 
                 MainFrame.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
                 MainFrame.getTabbedPane().setSelectedComponent(expandedPanel);

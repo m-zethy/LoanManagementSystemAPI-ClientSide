@@ -3,6 +3,7 @@ package com.loanmanagement.client.ui;
 
 // IMPORT PACKAGES =========================================================== //
 import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
 import com.loanmanagement.client.ui.AddBorrowerPanel;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.loanmanagement.client.service.BorrowerService;
@@ -42,14 +43,16 @@ public class BorrowerAccountPanel extends JPanel {
 
     private BorrowerService borrowerService;
     private LoanService loanService;
+    private PaymentService paymentService;
     private BorrowerCard selectedBorrowerCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public BorrowerAccountPanel(BorrowerService borrowerService, LoanService loanService) throws SQLException {
+    public BorrowerAccountPanel(BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) {
 
         this.borrowerService = borrowerService;
         this.loanService = loanService;
+        this.paymentService = paymentService;
         allBorrowerCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -268,7 +271,8 @@ public class BorrowerAccountPanel extends JPanel {
                 status,
                 loanCount,
                 this.borrowerService,
-                this.loanService
+                this.loanService,
+                this.paymentService
         );
 
         borrowerListPanel.add(borrowerCard);

@@ -15,6 +15,7 @@ import javax.swing.*;
 import java.math.BigDecimal;
 import java.net.http.HttpResponse;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
@@ -50,6 +51,21 @@ public class PaymentService {
     public HashMap<Integer, PaymentResponse> getPaymentContainer() {
 
         return paymentContainer;
+    }
+
+    public ArrayList<PaymentResponse> getAllPaymentsOrdered() {
+
+        ArrayList<PaymentResponse> list = new ArrayList<>();
+        HashMap<Integer, PaymentResponse> allPayments = getPaymentContainer();
+
+        for (PaymentResponse payment : allPayments.values()) {
+
+            if (payment == null) continue;
+
+            list.add(payment);
+        }
+
+        return list;
     }
 
 

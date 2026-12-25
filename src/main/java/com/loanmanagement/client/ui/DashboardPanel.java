@@ -159,7 +159,7 @@ public class DashboardPanel extends JPanel {
                 refreshDashboard();
             } catch (SQLException ex) {
 
-                System.getLogger(DashboardPanel_New.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                System.getLogger(DashboardPanel.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             }
         });
 
@@ -203,9 +203,9 @@ public class DashboardPanel extends JPanel {
 
         statisticsPanel.removeAll();
 
-        HashMap<Integer, BorrowerResponse> borrowers = borrowerService.getAllBorrowers();
-        HashMap<Integer, LoanResponse> loans = loanAccountManagement.getAllLoanAccounts();
-        HashMap<Integer, PaymentResponse> payments = paymentsManagement.getAllPayments();
+        HashMap<Integer, BorrowerResponse> borrowers = borrowerService.getBorrowerContainer();
+        HashMap<Integer, LoanResponse> loans = loanService.getLoanContainer();
+        HashMap<Integer, PaymentResponse> payments = paymentService.getPaymentContainer();
 
         int totalBorrowers = borrowers.size();
         int totalLoans = loans.size();
@@ -217,23 +217,23 @@ public class DashboardPanel extends JPanel {
         BigDecimal totalPaymentsCollected = BigDecimal.ZERO;
         BigDecimal totalOutstandingBalance = BigDecimal.ZERO;
 
-        for (LoanAccountDetails loan : loans.values()) {
+        for (LoanResponse loan : loans.values()) {
 
-            if (loan.getLoanAccountLoanStatus().equalsIgnoreCase("ACTIVE")) {
+            if (loan.getLoanStatus().equalsIgnoreCase("ACTIVE")) {
 
                 activeLoans++;
 
-            } else if (loan.getLoanAccountLoanStatus().equalsIgnoreCase("FULLY PAID")) {
+            } else if (loan.getLoanStatus().equalsIgnoreCase("FULLY PAID")) {
 
                 completedLoans++;
             }
 
-            totalPrincipal = totalPrincipal.add(loan.getLoanAccountPrincipalAmount());
-            totalFutureValue = totalFutureValue.add(loan.getLoanAccountFutureValue());
-            totalOutstandingBalance = totalOutstandingBalance.add(loanAccountManagement.getLoanAccountCurrentOutandingBalance(loan.getLoanAccountID()));
+            totalPrincipal = totalPrincipal.add(loan.getLoanPrincipalAmount());
+            totalFutureValue = totalFutureValue.add(loan.getLoanFutureValue());
+            totalOutstandingBalance = totalOutstandingBalance.add(loan.getLoanOutstandingBalance());
         }
 
-        for (PaymentDetails payment : payments.values()) {
+        for (PaymentResponse payment : payments.values()) {
 
             totalPaymentsCollected = totalPaymentsCollected.add(payment.getPaymentAmount());
         }
@@ -318,15 +318,15 @@ public class DashboardPanel extends JPanel {
 
     public void initializePaymentHistory() throws SQLException {
 
-        ArrayList<PaymentDetails> payments = paymentsManagement.getAllPaymentsOrdered();
+        ArrayList<PaymentResponse> payments = paymentService.getAllPaymentsOrdered();
 
         payments.sort(
                 Comparator.comparingInt(
-                        PaymentDetails::getPaymentID
+                        PaymentResponse::getPaymentId
                 ).reversed()
         );
 
-        for (PaymentDetails payment : payments) {
+        for (PaymentResponse payment : payments) {
 
             if (payment == null) continue;
 
@@ -334,7 +334,7 @@ public class DashboardPanel extends JPanel {
         }
     }
 
-    public void insertNewPaymentTransaction(PaymentDetails payment) {
+    public void insertNewPaymentTransaction(PaymentResponse payment) {
 
         JPanel paymentCard = createRecentPaymentItem(payment);
 
@@ -419,7 +419,7 @@ public class DashboardPanel extends JPanel {
     // ==========================================
 
     private JPanel createRecentPaymentItem(
-            PaymentDetails payment
+            PaymentResponse payment
     ) {
 
         JPanel item = new JPanel(new BorderLayout(10, 5));
@@ -441,8 +441,8 @@ public class DashboardPanel extends JPanel {
 
 
         JLabel lblDetails = new JLabel(
-                "Payment ID: " + payment.getPaymentID()
-                        + " | Loan ID: " + payment.getPaymentLoanAccountID()
+                "Payment ID: " + payment.getPaymentId()
+                        + " | Loan ID: " + payment.getPaymentLoanId()
         );
 
         lblDetails.setFont(
