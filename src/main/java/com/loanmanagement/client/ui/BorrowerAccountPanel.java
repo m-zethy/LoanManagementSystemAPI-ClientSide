@@ -246,7 +246,7 @@ public class BorrowerAccountPanel extends JPanel {
         });
     }
 
-    private void addBorrowerCard(
+    public void addBorrowerCard(
             int borrowerID,
             String fullName,
             String contactNumber,

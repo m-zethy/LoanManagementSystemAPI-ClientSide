@@ -2,6 +2,7 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.loanmanagement.client.ui.BorrowerAccountPanel;
 
 import java.awt.*;
@@ -243,16 +244,36 @@ public class AddBorrowerPanel extends JPanel {
             System.out.println(emailAddress);
 
             // Create account
-            borrowerAccountPanel.createAccount_temp(
+            borrowerAccountPanel.createBorrower(
                     name,
                     birthday,
                     gender,
                     address,
                     phoneNo,
                     emailAddress
-            );
+            ).thenAccept(response -> {
+
+                borrowerAccountPanel.addBorrowerCard(
+                        response.getBorrowerId(),
+                        response.getBorrowerName(),
+                        response.getBorrowerPhoneNo(),
+                        response.getBorrowerEmailAddress(),
+                        response.getBorrowerAddress(),
+                        response.getBorrowerStatus(),
+                        1
+                );
+            });
 
             closeDialog();
+
+        } catch (JsonProcessingException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Json Processing Error.",
+                    JOptionPane.WARNING_MESSAGE
+            );
 
         } catch (IllegalArgumentException ex) {
 
@@ -270,15 +291,6 @@ public class AddBorrowerPanel extends JPanel {
                     "An error occurred while creating the borrower account:\n"
                             + ex.getMessage(),
                     "Parse Exception Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        } catch (SQLException ex) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "An error occurred while creating the borrower account:\n"
-                            + ex.getMessage(),
-                    "SQL Exception Error",
                     JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception ex) {
