@@ -144,6 +144,9 @@ public class BorrowerAccountPanel extends JPanel {
 
             HashMap<Integer, BorrowerResponse> allBorrowers = borrowerService.getBorrowerContainer();
 
+            if (allBorrowers.isEmpty()) System.out.println("EMPTY");
+            else System.out.println("NOT EMPTY");
+
             for (BorrowerResponse borrower : allBorrowers.values()) {
 
                 if (borrower == null) continue;
@@ -158,7 +161,12 @@ public class BorrowerAccountPanel extends JPanel {
                         1
                 );
             }
-        }));
+
+            System.out.println("DONE JUST NOW");
+        })).exceptionally(exception -> {
+            exception.printStackTrace();
+            return null;
+        });
     }
 
     private void initializeEvents() {

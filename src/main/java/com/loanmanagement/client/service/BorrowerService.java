@@ -42,7 +42,7 @@ public class BorrowerService {
 
         return borrowerApi.getAllBorrowers().thenAccept(response -> {
 
-            response.forEach(response::putIfAbsent);
+            response.forEach(borrowerContainer::putIfAbsent);
         });
     }
 

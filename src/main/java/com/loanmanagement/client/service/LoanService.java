@@ -43,7 +43,7 @@ public class LoanService {
 
         return loanApi.getAllLoans().thenAccept(response -> {
 
-            response.forEach(response::putIfAbsent);
+            response.forEach(loanContainer::putIfAbsent);
         });
     }
 
@@ -67,6 +67,8 @@ public class LoanService {
 
             array.add("L" + loan.getLoanId() + " - B" + loan.getLoanBorrowerId());
         }
+
+        return array;
     }
 
 

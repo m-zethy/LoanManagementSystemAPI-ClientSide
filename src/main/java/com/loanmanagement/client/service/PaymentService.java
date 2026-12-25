@@ -42,7 +42,7 @@ public class PaymentService {
 
         return paymentApi.getAllPayments().thenAccept(response -> {
 
-            response.forEach(response::putIfAbsent);
+            response.forEach(paymentContainer::putIfAbsent);
         });
     }
 
