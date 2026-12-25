@@ -33,18 +33,23 @@ public class PaymentService {
 
         this.paymentApi = paymentApi;
         paymentContainer = new HashMap<>();
-
-        initializeLoanContainer().thenAccept(response -> SwingUtilities.invokeLater(() -> {
-
-            response.forEach(paymentContainer::putIfAbsent);
-        }));
     }
 
 
     // INITIALIZATION METHODS ===== //
-    public CompletableFuture<HashMap<Integer, PaymentResponse>> initializeLoanContainer() {
+    public CompletableFuture<Void> initializeLoanContainer() {
 
-        return paymentApi.getAllPayments();
+        return paymentApi.getAllPayments().thenAccept(response -> {
+
+            response.forEach(response::putIfAbsent);
+        });
+    }
+
+
+    // ACCESS METHODS ===== //
+    public HashMap<Integer, PaymentResponse> getPaymentContainer() {
+
+        return paymentContainer;
     }
 
 

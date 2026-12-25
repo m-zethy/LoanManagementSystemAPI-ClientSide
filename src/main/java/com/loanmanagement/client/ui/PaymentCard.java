@@ -1,4 +1,4 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //

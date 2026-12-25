@@ -2,8 +2,8 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.*;
-import DomainClasses.*;
+import com.loanmanagement.client.service.*;
+import com.loanmanagement.client.dto.*;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -11,8 +11,6 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
-import java.util.ArrayList;
-import java.time.LocalDate;
 import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -43,21 +41,21 @@ public class ExpandLoanCard extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
-    private BorrowerManagement borrowerManagement;
-    private LoanAccountDetails loanAccount;
-    private LoanAccountManagement loanAccountManagement;
-    private PaymentsManagement paymentsManagement;
-    private PaymentCard_New selectedBorrowerCard;
+    private BorrowerService borrowerService;
+    private LoanResponse loan;
+    private LoanService loanService;
+    private PaymentService paymentService;
+    private PaymentCard selectedBorrowerCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public ExpandLoanCard(LoanAccountCard card) throws SQLException {
+    public ExpandLoanCard(LoanCard card, BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) throws SQLException {
 
-        borrowerManagement = new BorrowerManagement();
-        loanAccountManagement = new LoanAccountManagement();
-        paymentsManagement = new PaymentsManagement();
+        this.borrowerService = borrowerService;
+        this.loanService = loanService;
+        this.paymentService = paymentService;
 
-        loanAccount = loanAccountManagement.getLoanAccount(card.getLoanAccountCardID());
+        loan = loanService.getLoanById(card.getLoanAccountCardID());
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -91,30 +89,30 @@ public class ExpandLoanCard extends JPanel {
 
         footerPanel = new JPanel(new BorderLayout(10, 10));
 
-        titleLabel = new JLabel("L" + loanAccount.getLoanAccountID());
+        titleLabel = new JLabel("L" + loan.getLoanId());
         titleLabel.setFont(new Font("Arial", Font.BOLD, 22));
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        borrowerID = new JLabel("B" + loanAccount.getLoanAccountBorrowerID() + " - " + borrowerManagement.getBorrowerName(loanAccount.getLoanAccountBorrowerID()));
+        borrowerID = new JLabel("B" + loan.getLoanBorrowerId() + " - " + borrowerService.getBorrowerById(loan.getLoanBorrowerId()).getBorrowerName());
         borrowerID.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        interestType = new JLabel("Interest Type: " + loanAccount.getLoanAccountInterestType());
+        interestType = new JLabel("Interest Type: " + loan.getLoanInterestType());
         interestType.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        interestRate = new JLabel("Interest Rate: " + loanAccount.getLoanAccountInterestRate().multiply(new BigDecimal("100")));
+        interestRate = new JLabel("Interest Rate: " + loan.getLoanInterestRate().multiply(new BigDecimal("100")));
         interestRate.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        dateOfCreation = new JLabel("Date Started: " + loanAccount.getLoanAccountDateOfcreation());
+        dateOfCreation = new JLabel("Date Started: " + loan.getLoanDateOfCreation());
         dateOfCreation.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        futureValue = new JLabel(String.valueOf(loanAccount.getLoanAccountFutureValue()));
+        futureValue = new JLabel(String.valueOf(loan.getLoanFutureValue()));
         futureValue.setFont(new Font("Arial", Font.BOLD, 22));
         futureValue.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
-        outStandingBalance = new JLabel("Remaining Balance: " + loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID()));
+        outStandingBalance = new JLabel("Remaining Balance: " + loan.getLoanOutstandingBalance());
         outStandingBalance.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
-        status = new JLabel("Status: " + loanAccount.getLoanAccountLoanStatus());
+        status = new JLabel("Status: " + loan.getLoanStatus());
         status.setAlignmentX(Component.RIGHT_ALIGNMENT);
 
         accountCountLabel = new JLabel("Total Loans: 0");
@@ -162,18 +160,18 @@ public class ExpandLoanCard extends JPanel {
 
     private void initializeExistingPayments() throws SQLException {
 
-        HashMap<Integer, PaymentDetails> allPayments = paymentsManagement.getAllPayments();
+        HashMap<Integer, PaymentResponse> allPayments = paymentService.getPaymentContainer();
 
-        for (PaymentDetails payment : allPayments.values()) {
+        for (PaymentResponse payment : allPayments.values()) {
 
             if (payment == null) continue;
 
-            if (payment.getPaymentLoanAccountID() == loanAccount.getLoanAccountID()) {
+            if (payment.getPaymentLoanId() == loan.getLoanId()) {
 
                 addPaymentCard(
-                        payment.getPaymentID(),
+                        payment.getPaymentId(),
                         payment.getPaymentTitle(),
-                        payment.getPaymentLoanAccountID(),
+                        payment.getPaymentLoanId(),
                         payment.getPaymentAmount(),
                         payment.getPaymentDateOfCreation()
                 );
@@ -185,33 +183,8 @@ public class ExpandLoanCard extends JPanel {
 
         addAccountButton.addActionListener(e -> {
 
-            MainFrame_New.getTabbedPane().remove(this);
+            MainFrame.getTabbedPane().remove(this);
         });
-    }
-
-
-    // CREATE METHODS ======================================================== //
-    public void createAccount(
-            String paymentTitle_temp,
-            int paymentloanAccountID_temp,
-            BigDecimal paymentAmount_temp,
-            String paymentMethod_temp
-    ) throws SQLException, IllegalArgumentException {
-
-        int paymentID_temp = paymentsManagement.createPayment(
-                paymentTitle_temp,
-                paymentloanAccountID_temp,
-                paymentAmount_temp,
-                paymentMethod_temp
-        );
-
-        addPaymentCard(
-                paymentID_temp,
-                paymentTitle_temp,
-                paymentloanAccountID_temp,
-                paymentAmount_temp,
-                paymentsManagement.getPaymentDateOfCreation(paymentID_temp)
-        );
     }
 
     private void addPaymentCard(
@@ -222,7 +195,7 @@ public class ExpandLoanCard extends JPanel {
             LocalDateTime paymentDateOfCreation
     ) {
 
-        PaymentCard_New paymentCard = new PaymentCard_New(
+        PaymentCard paymentCard = new PaymentCard(
                 paymentID,
                 paymentTitle,
                 paymentLoanAccountID,
@@ -259,7 +232,7 @@ public class ExpandLoanCard extends JPanel {
 
 
     // HELPER METHODS ======================================================== //
-    public void selectBorrowerCard(PaymentCard_New card) {
+    public void selectBorrowerCard(PaymentCard card) {
 
         if (card == null) {
             return;

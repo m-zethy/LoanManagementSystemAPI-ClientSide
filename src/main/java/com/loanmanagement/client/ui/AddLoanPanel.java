@@ -1,8 +1,10 @@
-package GUI;
+package com.loanmanagement.client.ui;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.LoanAccountManagement;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.service.LoanService;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -22,8 +24,8 @@ import javax.swing.text.NumberFormatter;
 public class AddLoanPanel extends JPanel {
 
     // MAIN VARIBLES ========================================================= //
-    private LoanAccountManagement loanAccountManagement;
-    private LoanAccountPanel_New loanAccountPanel;
+    private BorrowerService borrowerService;
+    private LoanAccountPanel loanAccountPanel;
 
     /*
     NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-PH"));
@@ -64,13 +66,11 @@ public class AddLoanPanel extends JPanel {
 
 
     // CONSTRUCTOR =========================================================== //
-    public AddLoanPanel(
-            LoanAccountPanel_New loanAccountPanel
-    ) {
+    public AddLoanPanel(LoanAccountPanel loanAccountPanel, BorrowerService borrowerService) {
 
         try {
 
-            this.loanAccountManagement = new LoanAccountManagement();
+            this.borrowerService = borrowerService;
             this.loanAccountPanel = loanAccountPanel;
 
             setLayout(new BorderLayout(10, 15));
@@ -115,7 +115,7 @@ public class AddLoanPanel extends JPanel {
         // INPUT FIELDS ------------------------------------------------------ //
         cboBorrower = new JComboBox<>();
         cboBorrower.addItem("");
-        for (String borrower : loanAccountManagement.getLoanAccountAllBorrowerIDAndNames()) {
+        for (String borrower : borrowerService.getBorrowerIdsAndNames()) {
             cboBorrower.addItem(borrower);
         }
 
@@ -250,14 +250,34 @@ public class AddLoanPanel extends JPanel {
 
                 String timeType = String.valueOf(cboTimeUnit.getSelectedItem());
 
-                loanAccountPanel.createAccount(
+                loanAccountPanel.createLoan(
                         borrowerID,
                         principalAmount,
                         selectedInterestType,
                         interestRate,
                         time,
                         timeType
+                ).thenAccept(response -> {
+
+                    loanAccountPanel.addLoanAccountCard(
+                            response.getLoanId(),
+                            response.getLoanPrincipalAmount(),
+                            response.getLoanDateOfCreation(),
+                            response.getLoanBorrowerId(),
+                            response.getLoanStatus(),
+                            response.getLoanFutureValue()
+                    );
+                });
+
+            } catch (JsonProcessingException ex) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Json Processing Error",
+                        JOptionPane.ERROR_MESSAGE
                 );
+
             } catch (NumberFormatException ex) {
 
                 JOptionPane.showMessageDialog(
@@ -286,14 +306,6 @@ public class AddLoanPanel extends JPanel {
                 );
 
             }*/ catch (IllegalArgumentException ex) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        ex.getMessage(),
-                        "Invalid Input",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            } catch (SQLException ex) {
 
                 JOptionPane.showMessageDialog(
                         this,

@@ -15,6 +15,7 @@ import javax.swing.*;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
@@ -55,6 +56,18 @@ public class BorrowerService {
     public BorrowerResponse getBorrowerById(int borrowrId) {
 
         return borrowerContainer.get(borrowrId);
+    }
+
+    public ArrayList<String> getBorrowerIdsAndNames() {
+
+        ArrayList<String> array = new ArrayList<>();
+
+        for (BorrowerResponse borrower : borrowerContainer.values()) {
+
+            array.add("B" + borrower.getBorrowerId() + " - " + borrower.getBorrowerName());
+        }
+
+        return array;
     }
 
 

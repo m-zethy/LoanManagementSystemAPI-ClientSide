@@ -2,6 +2,10 @@ package com.loanmanagement.client.ui;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
+import com.loanmanagement.client.service.BorrowerService;
+import com.loanmanagement.client.service.LoanService;
+import com.loanmanagement.client.service.PaymentService;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.math.BigDecimal;
@@ -39,6 +43,10 @@ public class LoanCard extends JPanel {
     private boolean selected = false;
     private Runnable selectionAction;
 
+    private BorrowerService borrowerService;
+    private LoanService loanService;
+    private PaymentService paymentService;
+
 
     // CONSTRUCTOR =========================================================== //
     public LoanCard(
@@ -47,9 +55,15 @@ public class LoanCard extends JPanel {
             LocalDateTime date_temp,
             int borrowerID_temp,
             String status_temp,
-            //BigDecimal futureValue_temp,
-            BigDecimal outstandingBalance_temp
+            BigDecimal outstandingBalance_temp,
+            BorrowerService borrowerService,
+            LoanService loanService,
+            PaymentService paymentService
     ) {
+
+        this.borrowerService = borrowerService;
+        this.loanService = loanService;
+        this.paymentService = paymentService;
 
         loanAccountID = loanAccountID_temp;
         principalAmount = principalAmount_temp;
@@ -144,19 +158,19 @@ public class LoanCard extends JPanel {
         actionPanel.add(expandButton);
     }
 
-    private void initializeEvents() throws SQLException {
+    private void initializeEvents() {
 
         expandButton.addActionListener(e -> {
 
             ExpandLoanCard expandedPanel = null;
             try {
-                expandedPanel = new ExpandLoanAccount_New_New(this);
+                expandedPanel = new ExpandLoanCard(this, this.borrowerService, this.loanService, this.paymentService);
             } catch (SQLException ex) {
-                System.getLogger(LoanAccountCard.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+                System.getLogger(LoanCard.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             }
 
-            MainFrame_New.getTabbedPane().addTab("L" + this.getLoanAccountCardID(), expandedPanel);
-            MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+            MainFrame.getTabbedPane().addTab("L" + this.getLoanAccountCardID(), expandedPanel);
+            MainFrame.getTabbedPane().setSelectedComponent(expandedPanel);
         });
     }
 

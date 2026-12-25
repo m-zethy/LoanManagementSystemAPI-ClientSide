@@ -3,8 +3,10 @@ package com.loanmanagement.client.ui;
 
 // IMPORT PACKAGES =========================================================== //
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.loanmanagement.client.service.BorrowerService;
 import com.loanmanagement.client.service.LoanService;
 import com.loanmanagement.client.dto.LoanResponse;
+import com.loanmanagement.client.service.PaymentService;
 import com.loanmanagement.client.ui.LoanCard;
 
 
@@ -16,13 +18,14 @@ import javax.swing.*;
 import javax.swing.event.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.concurrent.CompletableFuture;
 
 
 // MAIN CLASS ================================================================ //
 public class LoanAccountPanel extends JPanel {
 
     // MAIN VARIABLES ======================================================== //
-    private HashMap<Integer, LoanResponse> allLoanAccountCards;
+    private HashMap<Integer, LoanCard> allLoanAccountCards;
 
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -38,14 +41,18 @@ public class LoanAccountPanel extends JPanel {
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
+    private BorrowerService borrowerService;
     private LoanService loanService;
+    private PaymentService paymentService;
     private LoanCard selectedLoanAccountCard;
 
 
     // CONSTRUCTOR =========================================================== //
-    public LoanAccountPanel(LoanService loanService) throws SQLException {
+    public LoanAccountPanel(LoanService loanService, BorrowerService borrowerService, PaymentService paymentService) throws JsonProcessingException {
 
+        this.borrowerService = borrowerService;
         this.loanService = loanService;
+        this.paymentService = paymentService;
         allLoanAccountCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
@@ -139,37 +146,6 @@ public class LoanAccountPanel extends JPanel {
                 );
             }
         }));
-
-        HashMap<Integer, LoanAccountDetails> allLoanAccount = loanAccountManagement.getAllLoanAccounts();
-
-        for (LoanAccountDetails loanAccount : allLoanAccount.values()) {
-
-            if (loanAccount == null) continue;
-
-            if (loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID()).compareTo(BigDecimal.ZERO) <= 0) {
-
-                loanAccountManagement.setLoanAccountStatus(loanAccount.getLoanAccountID(), "FULLY PAID");
-
-                addLoanAccountCard(
-                        loanAccount.getLoanAccountID(),
-                        loanAccount.getLoanAccountPrincipalAmount(),
-                        loanAccount.getLoanAccountDateOfcreation(),
-                        loanAccount.getLoanAccountBorrowerID(),
-                        "FULLY PAID",
-                        loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
-                );
-            } else {
-
-                addLoanAccountCard(
-                        loanAccount.getLoanAccountID(),
-                        loanAccount.getLoanAccountPrincipalAmount(),
-                        loanAccount.getLoanAccountDateOfcreation(),
-                        loanAccount.getLoanAccountBorrowerID(),
-                        loanAccount.getLoanAccountLoanStatus(),
-                        loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
-                );
-            }
-        }
     }
 
     private void initializeEvents() {
@@ -185,7 +161,7 @@ public class LoanAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddLoanAccountPanel_New(this));
+            dialog.add(new AddLoanPanel(this, this.borrowerService));
             dialog.setVisible(true);
         });
 
@@ -218,14 +194,14 @@ public class LoanAccountPanel extends JPanel {
 
         if (searchText.isBlank()) {
 
-            for (LoanAccountCard card : allLoanAccountCards.values()) {
+            for (LoanCard card : allLoanAccountCards.values()) {
 
                 loanAccountListPanel.add(card);
                 loanAccountListPanel.add(Box.createVerticalStrut(10));
             }
         } else {
 
-            for (LoanAccountCard card : allLoanAccountCards.values()) {
+            for (LoanCard card : allLoanAccountCards.values()) {
 
                 if (String.valueOf(card.getLoanAccountCardID()).trim().toLowerCase().contains(searchText) ||
                         card.getLoanAccountCardBorrowerID().trim().toLowerCase().contains(searchText)) {
@@ -242,33 +218,26 @@ public class LoanAccountPanel extends JPanel {
 
 
     // CREATE METHODS ======================================================== //
-    public void createAccount(
+    public CompletableFuture<LoanResponse> createLoan(
             int loanAccountBorrowerID_temp,
             BigDecimal loanAccountPrincipalAmount_temp,
             String loanAccountInterestType_temp,
             BigDecimal loanAccountInterestRate_temp,
             BigDecimal loanAccountTimeNumber_temp,
             String loanAccountTimeType_temp
-    ) throws SQLException {
+    ) throws JsonProcessingException {
 
-        int loanAccountID_temp =
-                loanAccountManagement.createLoanAccount(
-                        loanAccountBorrowerID_temp,
-                        loanAccountPrincipalAmount_temp,
-                        loanAccountInterestType_temp,
-                        loanAccountInterestRate_temp,
-                        loanAccountTimeNumber_temp,
-                        loanAccountTimeType_temp
-                );
-
-        addLoanAccountCard(
-                loanAccountID_temp,
-                loanAccountPrincipalAmount_temp,
-                loanAccountManagement.getLoanAccountDateOfCreation(loanAccountID_temp),
+        return loanService.createLoan(
                 loanAccountBorrowerID_temp,
-                loanAccountManagement.getLoanAccountStatus(loanAccountID_temp),
-                loanAccountManagement.getLoanAccountFutureValue(loanAccountID_temp)
-        );
+                loanAccountPrincipalAmount_temp,
+                loanAccountInterestType_temp,
+                loanAccountInterestRate_temp,
+                loanAccountTimeNumber_temp,
+                loanAccountTimeType_temp
+        ).thenApply(loanResponse -> {
+
+            return loanResponse;
+        });
     }
 
     public void addLoanAccountCard(
@@ -287,8 +256,10 @@ public class LoanAccountPanel extends JPanel {
                 date,
                 borrowerID,
                 status,
-                futureValue
-
+                futureValue,
+                this.borrowerService,
+                this.loanService,
+                this.paymentService
         );
 
         loanAccountListPanel.add(loanAccountCard);
@@ -314,7 +285,7 @@ public class LoanAccountPanel extends JPanel {
 
         for (Component component : loanAccountListPanel.getComponents()) {
 
-            if (component instanceof LoanAccountCard) {
+            if (component instanceof LoanCard) {
                 totalLoanAccount++;
             }
         }
@@ -326,7 +297,7 @@ public class LoanAccountPanel extends JPanel {
 
     public void updateLoanAccountCardOutstandingBalance(int loanAccountID_temp, BigDecimal newLoanAccountOutstandingBalance) {
 
-        LoanAccountCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
+        LoanCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
 
         loanAccountCard.setLoanAccountCardOutstandingBalance(newLoanAccountOutstandingBalance);
         loanAccountCard.loanAccountCardRefresh();
@@ -334,7 +305,7 @@ public class LoanAccountPanel extends JPanel {
 
     public void updateLoanAccountCardStatus(int loanAccountID_temp, String newStatus_temp) {
 
-        LoanAccountCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
+        LoanCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
 
         loanAccountCard.setLoanAccountCardStatus(newStatus_temp);
         loanAccountCard.loanAccountCardRefresh();
@@ -342,7 +313,7 @@ public class LoanAccountPanel extends JPanel {
 
 
     // HELEPER METHODS  ====================================================== //
-    public void selectLoanAccountCard(LoanAccountCard card) {
+    public void selectLoanAccountCard(LoanCard card) {
 
         if (selectedLoanAccountCard != null) {
             selectedLoanAccountCard.setSelected(false);

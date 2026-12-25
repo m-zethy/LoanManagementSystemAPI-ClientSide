@@ -53,6 +53,11 @@ public class LoanService {
         return loanContainer;
     }
 
+    public LoanResponse getLoanById(int loanId) {
+
+        return loanContainer.get(loanId);
+    }
+
 
     // CREATE METHOD ===== //
     public CompletableFuture<LoanResponse> createLoan(
