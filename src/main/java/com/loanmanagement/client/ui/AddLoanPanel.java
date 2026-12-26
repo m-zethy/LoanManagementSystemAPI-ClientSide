@@ -64,12 +64,22 @@ public class AddLoanPanel extends JPanel {
     private JButton createAccount;
     private JButton cancelCreation;
 
+    private BorrowerAccountPanel borrowerAccountPanel;
+    private DashboardPanel dashboardPanel;
+
 
     // CONSTRUCTOR =========================================================== //
-    public AddLoanPanel(LoanAccountPanel loanAccountPanel, BorrowerService borrowerService) {
+    public AddLoanPanel(
+            LoanAccountPanel loanAccountPanel,
+            BorrowerService borrowerService,
+            BorrowerAccountPanel borrowerAccountPanel,
+            DashboardPanel dashboardPanel
+    ) {
 
         try {
 
+            this.dashboardPanel = dashboardPanel;
+            this.borrowerAccountPanel = borrowerAccountPanel;
             this.borrowerService = borrowerService;
             this.loanAccountPanel = loanAccountPanel;
 
@@ -268,7 +278,11 @@ public class AddLoanPanel extends JPanel {
                             response.getLoanFutureValue()
                     );
 
-                    new BorrowerAccountPanel().updateBorrowerCardStatus(response.getLoanBorrowerId(), "ACTIVE");
+                    borrowerAccountPanel.updateBorrowerCardStatus(response.getLoanBorrowerId(), "ACTIVE");
+                    borrowerAccountPanel.addLoanCount(response.getLoanBorrowerId());
+
+                    dashboardPanel.refreshDashboard();
+
                 }).exceptionally(exception -> {
                     exception.printStackTrace();
                     return null;

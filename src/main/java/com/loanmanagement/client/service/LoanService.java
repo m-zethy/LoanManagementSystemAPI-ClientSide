@@ -71,6 +71,21 @@ public class LoanService {
         return array;
     }
 
+    public ArrayList<String> getLoanStatusesByBorrowerId(int borrowerId) {
+
+        ArrayList<String> array = new ArrayList<>();
+
+        for (LoanResponse loan : loanContainer.values()) {
+
+            if (loan.getLoanBorrowerId() == borrowerId) {
+
+                array.add(loan.getLoanStatus());
+            }
+        }
+
+        return array;
+    }
+
 
     // CREATE METHOD ===== //
     public CompletableFuture<LoanResponse> createLoan(

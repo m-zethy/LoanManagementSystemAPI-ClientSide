@@ -155,12 +155,8 @@ public class DashboardPanel extends JPanel {
         JButton btnRefresh = new JButton("Refresh Dashboard");
 
         btnRefresh.addActionListener(e -> {
-            try {
-                refreshDashboard();
-            } catch (SQLException ex) {
 
-                System.getLogger(DashboardPanel.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-            }
+            refreshDashboard();
         });
 
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -185,7 +181,7 @@ public class DashboardPanel extends JPanel {
     // REFRESH DASHBOARD
     // ==========================================
 
-    public void refreshDashboard() throws SQLException {
+    public void refreshDashboard() {
 
         lblDate.setText(
                 "Today: " + LocalDate.now()
@@ -199,7 +195,7 @@ public class DashboardPanel extends JPanel {
     // STATISTICS
     // ==========================================
 
-    private void refreshStatistics() throws SQLException {
+    private void refreshStatistics() {
 
         statisticsPanel.removeAll();
 

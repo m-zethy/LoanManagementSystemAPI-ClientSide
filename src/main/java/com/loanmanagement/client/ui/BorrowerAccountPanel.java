@@ -46,12 +46,19 @@ public class BorrowerAccountPanel extends JPanel {
     private PaymentService paymentService;
     private BorrowerCard selectedBorrowerCard;
 
+    private DashboardPanel dashboardPanel;
+
 
     // CONSTRUCTOR =========================================================== //
     public BorrowerAccountPanel() {}
 
-    public BorrowerAccountPanel(BorrowerService borrowerService, LoanService loanService, PaymentService paymentService) {
+    public BorrowerAccountPanel(
+            BorrowerService borrowerService,
+            LoanService loanService,
+            PaymentService paymentService,
+            DashboardPanel dashboardPanel) {
 
+        this.dashboardPanel = dashboardPanel;
         this.borrowerService = borrowerService;
         this.loanService = loanService;
         this.paymentService = paymentService;
@@ -160,11 +167,11 @@ public class BorrowerAccountPanel extends JPanel {
                         borrower.getBorrowerEmailAddress(),
                         borrower.getBorrowerAddress(),
                         borrower.getBorrowerStatus(),
-                        1
+                        loanService.getLoanStatusesByBorrowerId(borrower.getBorrowerId()).size()
                 );
             }
 
-            System.out.println("DONE JUST NOW");
+            dashboardPanel.refreshDashboard();
         })).exceptionally(exception -> {
             exception.printStackTrace();
             return null;
@@ -184,7 +191,7 @@ public class BorrowerAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddBorrowerPanel(this));
+            dialog.add(new AddBorrowerPanel(this, this.dashboardPanel));
             dialog.setVisible(true);
         });
 
@@ -326,6 +333,28 @@ public class BorrowerAccountPanel extends JPanel {
         borrowerCard.borrowerCardRefresh();
     }
 
+    public void updateBorrowerCardLoanCount(int borrowerId, int newCount) {
+
+        BorrowerCard card = allBorrowerCards.get(borrowerId);
+
+        card.setLoanCount(newCount);
+        card.borrowerCardRefresh();
+    }
+
+    public int getBorrowerCardLoanCOunt(int borrowerId) {
+
+        return allBorrowerCards.get(borrowerId).getLoanCount();
+    }
+
+    public void addLoanCount(int borrowerId) {
+
+        BorrowerCard card = allBorrowerCards.get(borrowerId);
+
+        card.addLoanCount();
+        card.borrowerCardRefresh();
+
+    }
+
 
     // HELPER METHODS ======================================================== //
     public void selectBorrowerCard(BorrowerCard card) {
@@ -341,4 +370,5 @@ public class BorrowerAccountPanel extends JPanel {
         selectedBorrowerCard = card;
         selectedBorrowerCard.setSelected(true);
     }
+
 }

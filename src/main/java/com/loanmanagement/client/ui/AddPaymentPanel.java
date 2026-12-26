@@ -56,14 +56,16 @@ public class AddPaymentPanel extends JPanel {
 
     private BorrowerAccountPanel borrowerAccountPanel;
     private LoanAccountPanel loanAccountPanel;
+    private DashboardPanel dashboardPanel;
 
 
     // CONSTRUCTOR =========================================================== //
     public AddPaymentPanel(PaymentAccountPanel paymentAccountPanel, PaymentService paymentService, LoanService loanService,
-                           BorrowerAccountPanel borrowerAccountPanel, LoanAccountPanel loanAccountPanel) {
+                           BorrowerAccountPanel borrowerAccountPanel, LoanAccountPanel loanAccountPanel, DashboardPanel dashboardPanel) {
 
         try {
 
+            this.dashboardPanel = dashboardPanel;
             this.paymentAccountPanel = paymentAccountPanel;
             this.paymentService = paymentService;
             this.loanService = loanService;
@@ -234,7 +236,10 @@ public class AddPaymentPanel extends JPanel {
 
                 borrowerAccountPanel.updateBorrowerCardStatus(loanAccountPanel.getBorrowerIdByLoanId(response.getPaymentLoanId()), "ACTIVE");
             }
+
+            dashboardPanel.refreshDashboard();
         });
+
 
         closeDialog();
     }

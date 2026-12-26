@@ -246,6 +246,18 @@ public class BorrowerCard extends JPanel {
         statusLabel.setText("Status: " + status);
     }
 
+    public int getLoanCount() {
+
+        return loanCount;
+    }
+
+    public void setLoanCount(int count) {
+
+        this.loanCount = count;
+    }
+
+    public void addLoanCount() {loanCount++;}
+
     public void borrowerCardRefresh() {
 
         this.revalidate();

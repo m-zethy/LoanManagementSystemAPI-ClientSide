@@ -46,11 +46,19 @@ public class PaymentAccountPanel extends JPanel {
 
     private BorrowerAccountPanel borrowerAccountPanel;
     private LoanAccountPanel loanAccountPanel;
+    private DashboardPanel dashboardPanel;
 
 
     // CONSTRUCTOR =========================================================== //
-    public PaymentAccountPanel(PaymentService paymentService, LoanService loanService, BorrowerAccountPanel borrowerAccountPanel, LoanAccountPanel loanAccountPanel) {
+    public PaymentAccountPanel(
+            PaymentService paymentService,
+            LoanService loanService,
+            BorrowerAccountPanel borrowerAccountPanel,
+            LoanAccountPanel loanAccountPanel,
+            DashboardPanel dashboardPanel
+    ) {
 
+        this.dashboardPanel = dashboardPanel;
         this.loanService = loanService;
         this.paymentService = paymentService;
         this.borrowerAccountPanel = borrowerAccountPanel;
@@ -158,6 +166,8 @@ public class PaymentAccountPanel extends JPanel {
                         payment.getPaymentDateOfCreation()
                 );
             }
+
+            dashboardPanel.refreshDashboard();
         }));
     }
 
@@ -174,7 +184,7 @@ public class PaymentAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddPaymentPanel(this, this.paymentService, this.loanService, this.borrowerAccountPanel, this.loanAccountPanel));
+            dialog.add(new AddPaymentPanel(this, this.paymentService, this.loanService, this.borrowerAccountPanel, this.loanAccountPanel, this.dashboardPanel));
             dialog.setVisible(true);
         });
 

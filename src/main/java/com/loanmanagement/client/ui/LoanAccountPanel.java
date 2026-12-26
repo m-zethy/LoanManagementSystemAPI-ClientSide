@@ -47,12 +47,23 @@ public class LoanAccountPanel extends JPanel {
     private PaymentService paymentService;
     private LoanCard selectedLoanAccountCard;
 
+    private DashboardPanel dashboardPanel;
+    private BorrowerAccountPanel borrowerAccountPanel;
+
 
     // CONSTRUCTOR =========================================================== //
     public LoanAccountPanel() {}
 
-    public LoanAccountPanel(LoanService loanService, BorrowerService borrowerService, PaymentService paymentService) throws JsonProcessingException {
+    public LoanAccountPanel(
+            LoanService loanService,
+            BorrowerService borrowerService,
+            PaymentService paymentService,
+            DashboardPanel dashboardPanel,
+            BorrowerAccountPanel borrowerAccountPanel
+    ) throws JsonProcessingException {
 
+        this.borrowerAccountPanel = borrowerAccountPanel;
+        this.dashboardPanel = dashboardPanel;
         this.borrowerService = borrowerService;
         this.loanService = loanService;
         this.paymentService = paymentService;
@@ -148,6 +159,8 @@ public class LoanAccountPanel extends JPanel {
                         loan.getLoanOutstandingBalance()
                 );
             }
+
+            dashboardPanel.refreshDashboard();
         }));
     }
 
@@ -164,7 +177,7 @@ public class LoanAccountPanel extends JPanel {
             dialog.setSize(700, 600);
             dialog.setLocationRelativeTo(this);
 
-            dialog.add(new AddLoanPanel(this, this.borrowerService));
+            dialog.add(new AddLoanPanel(this, this.borrowerService, this.borrowerAccountPanel, this.dashboardPanel));
             dialog.setVisible(true);
         });
 

@@ -62,9 +62,9 @@ public class MainFrame extends JFrame {
         try {
 
             dashboardPanel =  new DashboardPanel(borrowerService, loanService, paymentService);
-            borrowerAccountPanel = new BorrowerAccountPanel(borrowerService, loanService, paymentService);
-            loanAccountPanel = new LoanAccountPanel(loanService, borrowerService, paymentService);
-            paymentAccountPanel = new PaymentAccountPanel(paymentService, loanService, borrowerAccountPanel, loanAccountPanel);
+            borrowerAccountPanel = new BorrowerAccountPanel(borrowerService, loanService, paymentService, dashboardPanel);
+            loanAccountPanel = new LoanAccountPanel(loanService, borrowerService, paymentService, dashboardPanel, borrowerAccountPanel);
+            paymentAccountPanel = new PaymentAccountPanel(paymentService, loanService, borrowerAccountPanel, loanAccountPanel, dashboardPanel);
 
             tabbedPane.addTab("Dashboard", dashboardPanel);
             tabbedPane.addTab("Borrower Accounts", borrowerAccountPanel);

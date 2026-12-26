@@ -59,15 +59,18 @@ public class AddBorrowerPanel extends JPanel {
     private JButton createAccount;
     private JButton cancelCreation;
 
+    private DashboardPanel dashboardPanel;
+
 
     // CONSTRUCTOR =========================================================== //
-    public AddBorrowerPanel(BorrowerAccountPanel borrowerAccountPanel) {
+    public AddBorrowerPanel(BorrowerAccountPanel borrowerAccountPanel, DashboardPanel dashboardPanel) {
 
         if (borrowerAccountPanel == null) {
 
             throw new IllegalArgumentException("Borrower account panel cannot be null.");
         }
 
+        this.dashboardPanel = dashboardPanel;
         this.borrowerAccountPanel = borrowerAccountPanel;
 
         setLayout(new BorderLayout(10, 15));
@@ -260,10 +263,10 @@ public class AddBorrowerPanel extends JPanel {
                         response.getBorrowerEmailAddress(),
                         response.getBorrowerAddress(),
                         response.getBorrowerStatus(),
-                        1
+                        0
                 );
 
-
+                dashboardPanel.refreshDashboard();
             });
 
             closeDialog();
